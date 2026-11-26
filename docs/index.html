@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
-  <title>WheelCap v0.1.1 — Python Wheel Capability Diff &amp; PEP 770 Receipt Verifier</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
+  <title>WheelCap v0.2.0 — Python Wheel Capability Diff &amp; Top-50 PyPI Open Metadata</title>
   <style>
     :root { --bg: #0b1120; --card: #111827; --border: #263248; --fg: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b; }
     * { box-sizing: border-box; }
@@ -38,18 +38,19 @@
 <body>
   <main>
     <section class="card">
-      <h1>WheelCap v0.1.1 &mdash; Python Wheel Capability Diff &amp; PEP 770 Receipts</h1>
-      <p class="muted">Zero-dependency Pure Python 3.10+ supply-chain auditor (MIT, zero AI). Extracts static AST capabilities from <code>.whl</code> / <code>.tar.gz</code> / Git source trees without executing code, flags version escalations and phantom wheel files (<code>.pth</code> / injected modules), embeds capabilities into PEP 770 CycloneDX 1.6 SBOM metadata, and signs audit trails with offline RFC 6962 Merkle integrity checksums.</p>
+      <h1>WheelCap v0.2.0 &mdash; Python Wheel Capability Diff &amp; Open PyPI Metadata</h1>
+      <p class="muted">Zero-dependency Pure Python 3.10+ supply-chain auditor (MIT, zero AI). Extracts static AST capabilities from <code>.whl</code> / <code>.tar.gz</code> / Git source trees without executing code, flags version escalations and phantom wheel files (<code>.pth</code> / injected modules), embeds capabilities into PEP 770 CycloneDX 1.6 SBOM metadata, publishes an open Top-50 PyPI capability dataset (CC-BY-4.0), and signs audit trails with offline RFC 6962 Merkle integrity checksums.</p>
       <div class="pills">
         <span class="pill">MIT License &middot; 0 USD</span>
-        <span class="pill">Zero Runtime Dependencies</span>
+        <span class="pill">Top-50 Real PyPI Dataset (2,971 files)</span>
         <span class="pill">PEP 770 CycloneDX 1.6</span>
         <span class="pill">SARIF 2.1.0 + RFC 6962 WebCrypto</span>
-        <span class="pill">24/24 Security &amp; Audit Tests PASS</span>
+        <span class="pill">30/30 Security &amp; Audit Tests PASS</span>
       </div>
       <div class="controls">
         <a href="https://github.com/alpalbayrak91-boop/wheelcap" target="_blank" rel="noopener"><button type="button">GitHub Repository</button></a>
-        <a href="https://github.com/alpalbayrak91-boop/wheelcap/releases/tag/v0.1.1" target="_blank" rel="noopener"><button type="button" class="sec">v0.1.1 Security Release</button></a>
+        <a href="https://github.com/alpalbayrak91-boop/wheelcap/releases/tag/v0.2.0" target="_blank" rel="noopener"><button type="button" class="sec">v0.2.0 Release</button></a>
+        <a href="https://github.com/alpalbayrak91-boop/wheelcap/blob/main/datasets/PYPI_TOP50_SUMMARY.md" target="_blank" rel="noopener"><button type="button" class="sec">Top-50 PyPI Report</button></a>
       </div>
     </section>
 
@@ -83,12 +84,36 @@
     </section>
 
     <section class="card">
+      <h2>Open Top-50 PyPI Capability Metadata Explorer (CC-BY-4.0)</h2>
+      <p class="muted" id="datasetMeta">Loading verified Top-50 PyPI capability snapshot...</p>
+      <div class="row" style="margin-bottom:0.75rem;">
+        <div><input id="pkgSearch" type="text" placeholder="Filter package name (e.g. idna, requests, pytest, pyyaml)..."></div>
+        <div>
+          <select id="capFilter" style="width:100%;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:0.7rem;font-size:0.84rem;">
+            <option value="ALL">All Capabilities (50 packages)</option>
+            <option value="ZERO">Zero Capabilities Only (5 packages)</option>
+            <option value="process_exec">process_exec</option>
+            <option value="network">network</option>
+            <option value="dynamic_code">dynamic_code</option>
+            <option value="dunder_escape">dunder_escape</option>
+            <option value="deserialization_ffi">deserialization_ffi</option>
+            <option value="native_or_hook">native_or_hook</option>
+            <option value="env_secrets">env_secrets</option>
+            <option value="filesystem_write">filesystem_write</option>
+          </select>
+        </div>
+      </div>
+      <div id="datasetTable"></div>
+    </section>
+
+    <section class="card">
       <h2>CLI Quickstart</h2>
       <pre>git clone https://github.com/alpalbayrak91-boop/wheelcap.git
 cd wheelcap
 pip install .
 wheelcap diff ./src dist/mypkg-0.1.1-py3-none-any.whl --sbom-out wheelcap.cdx.json --sarif-out diff.sarif --receipt-out receipt.json
-wheelcap verify-receipt receipt.json</pre>
+wheelcap audit-pypi --top50 --dataset-out datasets/pypi_top50_capabilities.json --receipt-out datasets/pypi_top50_receipt.json
+wheelcap verify-receipt datasets/pypi_top50_receipt.json</pre>
     </section>
   </main>
 
@@ -325,6 +350,47 @@ wheelcap verify-receipt receipt.json</pre>
     document.getElementById("candInput").value = CAND_HIJACK;
     document.getElementById("phantomInput").value = "";
     runDiff();
+
+    let TOP50_DATA = null;
+    function renderDatasetTable() {
+      if (!TOP50_DATA) return;
+      const q = (document.getElementById("pkgSearch").value || "").trim().toLowerCase();
+      const cap = document.getElementById("capFilter").value;
+      const rows = TOP50_DATA.packages.filter(p => {
+        if (q && p.package.toLowerCase().indexOf(q) < 0) return false;
+        if (cap === "ZERO") return p.caps.length === 0;
+        if (cap !== "ALL") return p.caps.indexOf(cap) >= 0;
+        return true;
+      });
+      let html = "<table><thead><tr><th>Package</th><th>Version</th><th>Py Files</th><th>Max Sev</th><th>Capabilities</th><th>SHA-256</th></tr></thead><tbody>";
+      for (let i = 0; i < rows.length; i++) {
+        const p = rows[i];
+        const capsText = p.caps.length ? p.caps.join(", ") : "none";
+        const cls = p.caps.length === 0 ? "ok" : (p.max_sev >= 4 ? "bad" : "warn");
+        html += "<tr><td><code>" + escHtml(p.package) + "</code></td><td>" + escHtml(p.version) + "</td><td>" + Number(p.py_files) + '</td><td><span class="badge ' + cls + '">' + Number(p.max_sev) + "/5</span></td><td>" + escHtml(capsText) + "</td><td><code>" + escHtml(p.sha12) + "</code></td></tr>";
+      }
+      if (!rows.length) {
+        html += '<tr><td colspan="6" class="muted">No matching packages in Top-50 snapshot.</td></tr>';
+      }
+      html += "</tbody></table>";
+      document.getElementById("datasetTable").innerHTML = html;
+    }
+
+    document.getElementById("pkgSearch").addEventListener("input", renderDatasetTable);
+    document.getElementById("capFilter").addEventListener("change", renderDatasetTable);
+
+    fetch("./pypi_top50.json")
+      .then(r => r.json())
+      .then(ds => {
+        TOP50_DATA = ds;
+        const s = ds.summary;
+        document.getElementById("datasetMeta").textContent =
+          "Snapshot " + ds.generated_at_utc + " | " + s.packages_audited + " packages (" + s.total_files_scanned + " files, " + s.total_python_files + " .py) | Zero-cap: " + s.zero_capability_packages + "/50 | Merkle root: " + ds.dataset_merkle_root_sha256.slice(0, 16) + "...";
+        renderDatasetTable();
+      })
+      .catch(() => {
+        document.getElementById("datasetMeta").textContent = "Run over HTTP/GitHub Pages to load pypi_top50.json (or inspect datasets/PYPI_TOP50_SUMMARY.md on GitHub).";
+      });
   </script>
 </body>
 </html>

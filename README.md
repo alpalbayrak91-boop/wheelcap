@@ -1,6 +1,6 @@
-# WheelCap v0.1.1
+# WheelCap v0.2.0
 
-Zero-dependency Pure Python 3.10+ static capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX 1.6 metadata serializer, SARIF 2.1.0 reporter, and offline RFC 6962 Merkle integrity receipt verifier.
+Zero-dependency Pure Python 3.10+ static capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX 1.6 metadata serializer, SARIF 2.1.0 reporter, offline RFC 6962 Merkle integrity receipt verifier, and open Top-50 PyPI capability metadata dataset (`CC-BY-4.0`).
 
 - **License:** MIT
 - **Runtime Dependencies:** `0` (Python standard library only, zero AI/LLM runtime)
@@ -60,7 +60,13 @@ wheelcap diff ./src dist/mypkg-0.1.1-py3-none-any.whl \
 # 3. Verify an RFC 6962 Merkle receipt completely offline
 wheelcap verify-receipt reports/diff-receipt.json
 
-# 4. Run the zero-dependency WSGI live UI & REST API
+# 4. Reproduce the open Top-50 PyPI capability dataset (SSRF-hardened + SHA-256 verified)
+wheelcap audit-pypi --top50 \
+  --dataset-out datasets/pypi_top50_capabilities.json \
+  --receipt-out datasets/pypi_top50_receipt.json
+wheelcap verify-receipt datasets/pypi_top50_receipt.json
+
+# 5. Run the zero-dependency WSGI live UI & REST API (includes GET /api/dataset)
 wheelcap serve --port 8080
 ```
 
@@ -68,6 +74,13 @@ Exit codes for `wheelcap diff`:
 - `0`: `CAPABILITY_CLEAN` (`NONE` or `LOW` risk)
 - `2`: `CAPABILITY_ESCALATION` (`MEDIUM`, `HIGH`, or `CRITICAL` escalation / phantom `.pth` or injected file — blocks CI PR merge)
 
+## Open Top-50 PyPI Empirical Findings (`datasets/PYPI_TOP50_SUMMARY.md`)
+
+Audited **50/50** real PyPI packages (`0` failures, `2,971` total files, `1,434` Python files, `100%` SHA-256 verified against PyPI JSON digests, offline RFC 6962 dataset root `030b801dd813e247...`):
+- **Zero-capability packages (`5 / 50`, `10%`):** `h11`, `idna`, `iniconfig`, `sortedcontainers`, `tzdata`.
+- **`process_exec` absent in `40 / 50` (`80%`)**, **`network` absent in `28 / 50` (`56%`)**, and **`native_or_hook` absent in `49 / 50` (`98%`, only `PyYAML`)**.
+- **Key insight:** Because legitimate frameworks (`pytest`, `attrs`, `jinja2`) routinely use reflection (`__dict__`/`__mro__`), raw single-version scanning creates alert fatigue; **version-to-version and Git-source-to-wheel capability diffing** cleanly isolates sudden privilege escalations.
+
 ## Verification
 
-Tested with `PYTHONPATH=src python3 -m unittest discover -s tests -v`: **24/24 tests PASS** (pure-math wheels, aliased imports, `base64+exec`, dunder escapes, `yaml.load` SafeLoader vs unsafe, zip-slip, zip-bomb, >2 MiB padding bypass, PEP 263 `latin-1` + unparseable `.py`, `.pyc` + nested `.zip` + `.data/scripts` shebang, sdist symlink target scan, PAX memory bomb, deep AST & WSGI nested JSON recursion guard, duplicate-call diffing, FIFO skip, PEP 770 CycloneDX 1.6, SARIF 2.1.0, RFC 6962 tamper detection, WSGI API, and CLI fail-closed exit codes).
+Tested with `PYTHONPATH=src python3 -m unittest discover -s tests -v`: **30/30 tests PASS** (`0.475s` — including SSRF host allowlist, PyPI SHA-256 digest mismatch fail-closed, dataset RFC 6962 Merkle receipt verification, `GET /api/dataset`, plus all 24 v0.1.1 security hardening and adversarial tests).

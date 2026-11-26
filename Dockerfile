@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN useradd -m -u 10001 appuser
 WORKDIR /app
 COPY --chown=appuser:appuser src/ /app/src/
-RUN chmod -R a+rX /app/src
+COPY --chown=appuser:appuser datasets/ /app/datasets/
+RUN chmod -R a+rX /app/src /app/datasets
 USER appuser
 EXPOSE 8080
 CMD ["python3", "-m", "wheelcap.cli", "serve"]

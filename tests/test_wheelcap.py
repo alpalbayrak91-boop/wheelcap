@@ -640,6 +640,91 @@ class WheelCapTestSuite(unittest.TestCase):
         self.assertFalse(ver["verified"])
         self.assertEqual(ver["reason"], "RFC6962_TREE_SIZE_MISMATCH")
 
+    def test_25_pypi_url_ssrf_and_package_name_allowlist(self) -> None:
+        from wheelcap.pypi_audit import validate_package_name, validate_pypi_url
+
+        self.assertEqual(validate_pypi_url("https://pypi.org/pypi/requests/json"), "https://pypi.org/pypi/requests/json")
+        self.assertTrue(validate_pypi_url("https://files.pythonhosted.org/packages/x.whl").startswith("https://"))
+        for bad_url in (
+            "http://pypi.org/pypi/requests/json",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://evil.example.com/pypi/requests/json",
+            "https://user:pass@pypi.org/pypi/requests/json",
+            "file:///etc/passwd",
+        ):
+            with self.assertRaises(ValueError):
+                validate_pypi_url(bad_url)
+
+        self.assertEqual(validate_package_name("typing-extensions"), "typing-extensions")
+        for bad_name in ("../etc/passwd", "pkg?x=1", "", "pkg/sub"):
+            with self.assertRaises(ValueError):
+                validate_package_name(bad_name)
+
+    def test_26_pypi_artifact_selector_prefers_universal_wheel(self) -> None:
+        from wheelcap.pypi_audit import select_best_release_file
+
+        urls = [
+            {"packagetype": "sdist", "filename": "demo-1.0.tar.gz", "size": 1000},
+            {"packagetype": "bdist_wheel", "filename": "demo-1.0-cp312-cp312-manylinux.whl", "size": 2000},
+            {"packagetype": "bdist_wheel", "filename": "demo-1.0-py3-none-any.whl", "size": 1500},
+        ]
+        chosen = select_best_release_file(urls)
+        self.assertIsNotNone(chosen)
+        self.assertEqual(chosen["filename"], "demo-1.0-py3-none-any.whl")
+
+    def test_27_pypi_sha256_mismatch_fails_closed(self) -> None:
+        from wheelcap.pypi_audit import verify_and_scan_artifact
+
+        whl = _make_wheel_bytes({"pkg/core.py": b"x = 1\n"})
+        good_sha = hashlib.sha256(whl).hexdigest()
+        res = verify_and_scan_artifact(whl, filename="pkg-1.0-py3-none-any.whl", expected_sha256=good_sha)
+        self.assertEqual(res.capabilities, [])
+
+        with self.assertRaises(ValueError) as ctx:
+            verify_and_scan_artifact(whl, filename="pkg-1.0-py3-none-any.whl", expected_sha256="0" * 64)
+        self.assertIn("PYPI_SHA256_MISMATCH", str(ctx.exception))
+
+    def test_28_pypi_dataset_bundle_merkle_receipt_verifies_offline(self) -> None:
+        from wheelcap.pypi_audit import build_dataset_bundle
+
+        records = [
+            {
+                "package": "alpha",
+                "version": "1.0.0",
+                "capabilities": [],
+                "files_scanned": 3,
+                "python_files": 2,
+                "scan_ms": 4.5,
+            },
+            {
+                "package": "beta",
+                "version": "2.1.0",
+                "capabilities": ["network", "env_secrets"],
+                "files_scanned": 10,
+                "python_files": 8,
+                "scan_ms": 12.0,
+            },
+        ]
+        dataset, receipt = build_dataset_bundle(records)
+        self.assertEqual(dataset["summary"]["packages_audited"], 2)
+        self.assertEqual(dataset["summary"]["zero_capability_packages"], 1)
+        self.assertEqual(dataset["summary"]["capability_prevalence"]["network"], 1)
+        ver = verify_rfc6962_receipt(receipt)
+        self.assertTrue(ver["verified"])
+        self.assertEqual(receipt["merkle_root_sha256"], dataset["dataset_merkle_root_sha256"])
+
+    def test_29_wsgi_dataset_endpoint_returns_schema(self) -> None:
+        status, _, body = _call_wsgi("GET", "/api/dataset")
+        self.assertEqual(status, "200 OK")
+        payload = json.loads(body.decode("utf-8"))
+        self.assertEqual(payload["schema"], "wheelcap-pypi-dataset-v1")
+        self.assertIsInstance(payload["packages"], list)
+
+    def test_30_cli_audit_pypi_rejects_empty_package_list_fail_closed(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = cli.main(["audit-pypi"])
+        self.assertEqual(rc, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

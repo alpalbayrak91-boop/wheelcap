@@ -1,0 +1,1390 @@
+{
+  "schema": "wheelcap-pypi-dataset-v1",
+  "tool_version": "0.2.0",
+  "license": "CC-BY-4.0",
+  "generated_at_utc": "2026-11-26T23:49:10Z",
+  "authentication": "unauthenticated_integrity_checksum_only",
+  "dataset_merkle_root_sha256": "030b801dd813e247f24edeefa42ccfa6d139a886de618e00fd70e376f0de1e9a",
+  "summary": {
+    "packages_audited": 50,
+    "packages_failed": 0,
+    "zero_capability_packages": 5,
+    "total_files_scanned": 2971,
+    "total_python_files": 1434,
+    "median_scan_ms": 995.1,
+    "p95_scan_ms": 6699.62,
+    "capability_prevalence": {
+      "filesystem_write": 32,
+      "dunder_escape": 31,
+      "dynamic_code": 31,
+      "env_secrets": 22,
+      "network": 22,
+      "deserialization_ffi": 11,
+      "process_exec": 10,
+      "native_or_hook": 1
+    }
+  },
+  "packages": [
+    {
+      "package": "anyio",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/anyio@4.16.0",
+      "license": "MIT",
+      "artifact_filename": "anyio-4.16.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 134521,
+      "artifact_sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "files_scanned": 53,
+      "python_files": 46,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "deserialization_ffi",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 2,
+        "dunder_escape": 14,
+        "dynamic_code": 8,
+        "filesystem_write": 5,
+        "network": 21,
+        "process_exec": 2
+      },
+      "finding_count": 52,
+      "warning_count": 0,
+      "scan_ms": 5157.42,
+      "total_ms": 7300.87
+    },
+    {
+      "package": "attrs",
+      "version": "26.1.0",
+      "purl": "pkg:pypi/attrs@26.1.0",
+      "license": "MIT",
+      "artifact_filename": "attrs-26.1.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 67548,
+      "artifact_sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "files_scanned": 35,
+      "python_files": 19,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code"
+      ],
+      "capability_counts": {
+        "dunder_escape": 37,
+        "dynamic_code": 3
+      },
+      "finding_count": 40,
+      "warning_count": 0,
+      "scan_ms": 897.0,
+      "total_ms": 2241.55
+    },
+    {
+      "package": "blinker",
+      "version": "1.9.0",
+      "purl": "pkg:pypi/blinker@1.9.0",
+      "license": "UNKNOWN",
+      "artifact_filename": "blinker-1.9.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 8458,
+      "artifact_sha256": "ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc",
+      "files_scanned": 8,
+      "python_files": 3,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape"
+      ],
+      "capability_counts": {
+        "dunder_escape": 2
+      },
+      "finding_count": 2,
+      "warning_count": 0,
+      "scan_ms": 9.67,
+      "total_ms": 1141.56
+    },
+    {
+      "package": "cachetools",
+      "version": "8.0.3",
+      "purl": "pkg:pypi/cachetools@8.0.3",
+      "license": "MIT",
+      "artifact_filename": "cachetools-8.0.3-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 19606,
+      "artifact_sha256": "08bc12eeb7c7ab68abbe2d64d07fd7923ff532e32ff04ae27d22add1c5e8a5f9",
+      "files_scanned": 16,
+      "python_files": 7,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 9,
+        "filesystem_write": 5
+      },
+      "finding_count": 14,
+      "warning_count": 0,
+      "scan_ms": 295.48,
+      "total_ms": 901.12
+    },
+    {
+      "package": "certifi",
+      "version": "2026.11.20",
+      "purl": "pkg:pypi/certifi@2026.11.20",
+      "license": "MPL-2.0",
+      "artifact_filename": "certifi-2026.11.20-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 127913,
+      "artifact_sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "files_scanned": 12,
+      "python_files": 5,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code"
+      ],
+      "capability_counts": {
+        "dynamic_code": 2
+      },
+      "finding_count": 2,
+      "warning_count": 0,
+      "scan_ms": 62.7,
+      "total_ms": 1582.08
+    },
+    {
+      "package": "charset-normalizer",
+      "version": "3.5.3",
+      "purl": "pkg:pypi/charset-normalizer@3.5.3",
+      "license": "MIT",
+      "artifact_filename": "charset_normalizer-3.5.3-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 68878,
+      "artifact_sha256": "96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132",
+      "files_scanned": 19,
+      "python_files": 12,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 3,
+        "dynamic_code": 5,
+        "filesystem_write": 7
+      },
+      "finding_count": 15,
+      "warning_count": 0,
+      "scan_ms": 1459.7,
+      "total_ms": 2677.88
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "purl": "pkg:pypi/click@8.5.1",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "click-8.5.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 126163,
+      "artifact_sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "files_scanned": 22,
+      "python_files": 17,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "deserialization_ffi",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 18,
+        "dunder_escape": 4,
+        "dynamic_code": 2,
+        "env_secrets": 26,
+        "filesystem_write": 33,
+        "network": 1,
+        "process_exec": 13
+      },
+      "finding_count": 97,
+      "warning_count": 0,
+      "scan_ms": 2695.23,
+      "total_ms": 3967.2
+    },
+    {
+      "package": "colorama",
+      "version": "0.4.6",
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "license": "UNKNOWN",
+      "artifact_filename": "colorama-0.4.6-py2.py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 25335,
+      "artifact_sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "files_scanned": 17,
+      "python_files": 13,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "deserialization_ffi",
+        "env_secrets"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 4,
+        "dunder_escape": 2,
+        "env_secrets": 3
+      },
+      "finding_count": 9,
+      "warning_count": 0,
+      "scan_ms": 676.79,
+      "total_ms": 1908.22
+    },
+    {
+      "package": "distro",
+      "version": "1.9.0",
+      "purl": "pkg:pypi/distro@1.9.0",
+      "license": "Apache License, Version 2.0",
+      "artifact_filename": "distro-1.9.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 20277,
+      "artifact_sha256": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2",
+      "files_scanned": 10,
+      "python_files": 3,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "process_exec",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 1,
+        "env_secrets": 2,
+        "filesystem_write": 2,
+        "process_exec": 4
+      },
+      "finding_count": 9,
+      "warning_count": 0,
+      "scan_ms": 63.52,
+      "total_ms": 1161.89
+    },
+    {
+      "package": "exceptiongroup",
+      "version": "1.3.2",
+      "purl": "pkg:pypi/exceptiongroup@1.3.2",
+      "license": "UNKNOWN",
+      "artifact_filename": "exceptiongroup-1.3.2-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 16854,
+      "artifact_sha256": "41c6a70dfec22050d3d8b43386b059a4dc0bca3f3d40a40971cb206fff1785af",
+      "files_scanned": 11,
+      "python_files": 6,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "env_secrets"
+      ],
+      "capability_counts": {
+        "dunder_escape": 4,
+        "env_secrets": 1
+      },
+      "finding_count": 5,
+      "warning_count": 0,
+      "scan_ms": 258.61,
+      "total_ms": 987.1
+    },
+    {
+      "package": "fastapi",
+      "version": "0.165.0",
+      "purl": "pkg:pypi/fastapi@0.165.0",
+      "license": "MIT",
+      "artifact_filename": "fastapi-0.165.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 159475,
+      "artifact_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+      "files_scanned": 69,
+      "python_files": 54,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 14,
+        "dynamic_code": 3,
+        "env_secrets": 9,
+        "filesystem_write": 10,
+        "network": 12
+      },
+      "finding_count": 48,
+      "warning_count": 0,
+      "scan_ms": 3081.46,
+      "total_ms": 6272.16
+    },
+    {
+      "package": "filelock",
+      "version": "4.3.1",
+      "purl": "pkg:pypi/filelock@4.3.1",
+      "license": "MIT",
+      "artifact_filename": "filelock-4.3.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 244559,
+      "artifact_sha256": "79e43df8e9fe509cd83a3899a7c186c8077cbbe4d200a1ed3705c2f3bb6bc487",
+      "files_scanned": 76,
+      "python_files": 70,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "deserialization_ffi",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 16,
+        "dunder_escape": 11,
+        "dynamic_code": 35,
+        "filesystem_write": 75,
+        "network": 10
+      },
+      "finding_count": 147,
+      "warning_count": 0,
+      "scan_ms": 6699.62,
+      "total_ms": 7985.15
+    },
+    {
+      "package": "Flask",
+      "version": "3.1.3",
+      "purl": "pkg:pypi/flask@3.1.3",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "flask-3.1.3-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 103424,
+      "artifact_sha256": "f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c",
+      "files_scanned": 31,
+      "python_files": 24,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "env_secrets",
+        "network"
+      ],
+      "capability_counts": {
+        "dunder_escape": 20,
+        "dynamic_code": 12,
+        "env_secrets": 12,
+        "network": 5
+      },
+      "finding_count": 49,
+      "warning_count": 0,
+      "scan_ms": 1296.59,
+      "total_ms": 2927.78
+    },
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "license": "MIT",
+      "artifact_filename": "h11-0.16.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 37515,
+      "artifact_sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "files_scanned": 17,
+      "python_files": 11,
+      "max_severity": 0,
+      "capabilities": [],
+      "capability_counts": {},
+      "finding_count": 0,
+      "warning_count": 0,
+      "scan_ms": 535.08,
+      "total_ms": 2200.46
+    },
+    {
+      "package": "httpcore",
+      "version": "1.0.9",
+      "purl": "pkg:pypi/httpcore@1.0.9",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "httpcore-1.0.9-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 78784,
+      "artifact_sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+      "files_scanned": 36,
+      "python_files": 31,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "network"
+      ],
+      "capability_counts": {
+        "dunder_escape": 1,
+        "network": 20
+      },
+      "finding_count": 21,
+      "warning_count": 0,
+      "scan_ms": 2379.91,
+      "total_ms": 3425.18
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "purl": "pkg:pypi/httpx@0.29.0",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "httpx-0.29.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 73532,
+      "artifact_sha256": "6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1",
+      "files_scanned": 29,
+      "python_files": 23,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 3,
+        "env_secrets": 5,
+        "filesystem_write": 1,
+        "network": 16
+      },
+      "finding_count": 25,
+      "warning_count": 0,
+      "scan_ms": 3877.92,
+      "total_ms": 5196.77
+    },
+    {
+      "package": "idna",
+      "version": "3.20",
+      "purl": "pkg:pypi/idna@3.20",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "idna-3.20-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 69583,
+      "artifact_sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "files_scanned": 16,
+      "python_files": 10,
+      "max_severity": 0,
+      "capabilities": [],
+      "capability_counts": {},
+      "finding_count": 0,
+      "warning_count": 0,
+      "scan_ms": 1379.03,
+      "total_ms": 2639.22
+    },
+    {
+      "package": "iniconfig",
+      "version": "2.3.1",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
+      "license": "MIT",
+      "artifact_filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 7552,
+      "artifact_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "files_scanned": 10,
+      "python_files": 4,
+      "max_severity": 0,
+      "capabilities": [],
+      "capability_counts": {},
+      "finding_count": 0,
+      "warning_count": 0,
+      "scan_ms": 209.22,
+      "total_ms": 1200.46
+    },
+    {
+      "package": "itsdangerous",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/itsdangerous@2.2.0",
+      "license": "UNKNOWN",
+      "artifact_filename": "itsdangerous-2.2.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 16234,
+      "artifact_sha256": "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef",
+      "files_scanned": 13,
+      "python_files": 8,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code"
+      ],
+      "capability_counts": {
+        "dynamic_code": 1
+      },
+      "finding_count": 1,
+      "warning_count": 0,
+      "scan_ms": 63.14,
+      "total_ms": 1479.89
+    },
+    {
+      "package": "Jinja2",
+      "version": "3.1.6",
+      "purl": "pkg:pypi/jinja2@3.1.6",
+      "license": "UNKNOWN",
+      "artifact_filename": "jinja2-3.1.6-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 134899,
+      "artifact_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "files_scanned": 31,
+      "python_files": 25,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "deserialization_ffi",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 2,
+        "dunder_escape": 11,
+        "dynamic_code": 10,
+        "filesystem_write": 26,
+        "network": 3
+      },
+      "finding_count": 52,
+      "warning_count": 0,
+      "scan_ms": 3109.98,
+      "total_ms": 4639.31
+    },
+    {
+      "package": "jsonschema",
+      "version": "4.26.0",
+      "purl": "pkg:pypi/jsonschema@4.26.0",
+      "license": "MIT",
+      "artifact_filename": "jsonschema-4.26.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 90630,
+      "artifact_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "files_scanned": 43,
+      "python_files": 37,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "process_exec",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dynamic_code": 4,
+        "env_secrets": 4,
+        "filesystem_write": 7,
+        "network": 7,
+        "process_exec": 8
+      },
+      "finding_count": 30,
+      "warning_count": 0,
+      "scan_ms": 550.5,
+      "total_ms": 1120.15
+    },
+    {
+      "package": "markdown-it-py",
+      "version": "4.3.0",
+      "purl": "pkg:pypi/markdown-it-py@4.3.0",
+      "license": "UNKNOWN",
+      "artifact_filename": "markdown_it_py-4.3.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 96951,
+      "artifact_sha256": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa",
+      "files_scanned": 74,
+      "python_files": 66,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 1,
+        "filesystem_write": 6,
+        "network": 1
+      },
+      "finding_count": 8,
+      "warning_count": 0,
+      "scan_ms": 995.1,
+      "total_ms": 1583.48
+    },
+    {
+      "package": "mdurl",
+      "version": "0.1.2",
+      "purl": "pkg:pypi/mdurl@0.1.2",
+      "license": "UNKNOWN",
+      "artifact_filename": "mdurl-0.1.2-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 9979,
+      "artifact_sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+      "files_scanned": 11,
+      "python_files": 6,
+      "max_severity": 2,
+      "capabilities": [
+        "network"
+      ],
+      "capability_counts": {
+        "network": 1
+      },
+      "finding_count": 1,
+      "warning_count": 0,
+      "scan_ms": 34.7,
+      "total_ms": 548.24
+    },
+    {
+      "package": "more-itertools",
+      "version": "11.2.1",
+      "purl": "pkg:pypi/more-itertools@11.2.1",
+      "license": "MIT",
+      "artifact_filename": "more_itertools-11.2.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 74405,
+      "artifact_sha256": "35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0",
+      "files_scanned": 11,
+      "python_files": 3,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code"
+      ],
+      "capability_counts": {
+        "dunder_escape": 1,
+        "dynamic_code": 1
+      },
+      "finding_count": 2,
+      "warning_count": 0,
+      "scan_ms": 1341.5,
+      "total_ms": 3159.18
+    },
+    {
+      "package": "packaging",
+      "version": "26.4",
+      "purl": "pkg:pypi/packaging@26.4",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "artifact_filename": "packaging-26.4-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 140049,
+      "artifact_sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "files_scanned": 29,
+      "python_files": 22,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "deserialization_ffi",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 1,
+        "dunder_escape": 3,
+        "dynamic_code": 2,
+        "filesystem_write": 10,
+        "network": 3,
+        "process_exec": 4
+      },
+      "finding_count": 23,
+      "warning_count": 0,
+      "scan_ms": 2714.47,
+      "total_ms": 4382.32
+    },
+    {
+      "package": "platformdirs",
+      "version": "4.14.8",
+      "purl": "pkg:pypi/platformdirs@4.14.8",
+      "license": "MIT",
+      "artifact_filename": "platformdirs-4.14.8-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 94267,
+      "artifact_sha256": "1e34af590de4d978631b751eb2202f2fee4497537a17c1720b12fcf57b331392",
+      "files_scanned": 22,
+      "python_files": 15,
+      "max_severity": 3,
+      "capabilities": [
+        "deserialization_ffi",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 2,
+        "env_secrets": 11,
+        "filesystem_write": 5
+      },
+      "finding_count": 18,
+      "warning_count": 0,
+      "scan_ms": 575.89,
+      "total_ms": 1548.59
+    },
+    {
+      "package": "pluggy",
+      "version": "1.7.0",
+      "purl": "pkg:pypi/pluggy@1.7.0",
+      "license": "MIT",
+      "artifact_filename": "pluggy-1.7.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 27082,
+      "artifact_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "files_scanned": 19,
+      "python_files": 13,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code"
+      ],
+      "capability_counts": {
+        "dunder_escape": 8,
+        "dynamic_code": 4
+      },
+      "finding_count": 12,
+      "warning_count": 0,
+      "scan_ms": 662.92,
+      "total_ms": 1917.52
+    },
+    {
+      "package": "Pygments",
+      "version": "2.21.0",
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "license": "BSD-2-Clause",
+      "artifact_filename": "pygments-2.21.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 1250147,
+      "artifact_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "files_scanned": 349,
+      "python_files": 343,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 8,
+        "dynamic_code": 8,
+        "env_secrets": 8,
+        "filesystem_write": 40,
+        "network": 5,
+        "process_exec": 4
+      },
+      "finding_count": 73,
+      "warning_count": 0,
+      "scan_ms": 4565.8,
+      "total_ms": 5713.91
+    },
+    {
+      "package": "pyparsing",
+      "version": "3.3.3",
+      "purl": "pkg:pypi/pyparsing@3.3.3",
+      "license": "MIT",
+      "artifact_filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 126420,
+      "artifact_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "files_scanned": 23,
+      "python_files": 17,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 7,
+        "dynamic_code": 1,
+        "env_secrets": 1,
+        "filesystem_write": 13
+      },
+      "finding_count": 22,
+      "warning_count": 0,
+      "scan_ms": 3291.02,
+      "total_ms": 4401.54
+    },
+    {
+      "package": "pytest",
+      "version": "9.2.0",
+      "purl": "pkg:pypi/pytest@9.2.0",
+      "license": "MIT",
+      "artifact_filename": "pytest-9.2.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 411776,
+      "artifact_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "files_scanned": 90,
+      "python_files": 82,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "deserialization_ffi",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 3,
+        "dunder_escape": 67,
+        "dynamic_code": 45,
+        "env_secrets": 40,
+        "filesystem_write": 85,
+        "network": 3,
+        "process_exec": 8
+      },
+      "finding_count": 251,
+      "warning_count": 0,
+      "scan_ms": 12129.33,
+      "total_ms": 13319.85
+    },
+    {
+      "package": "python-dateutil",
+      "version": "4.0.0",
+      "purl": "pkg:pypi/python-dateutil@4.0.0",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 92853,
+      "artifact_sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "files_scanned": 26,
+      "python_files": 21,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "deserialization_ffi",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 2,
+        "dunder_escape": 1,
+        "dynamic_code": 3,
+        "env_secrets": 1,
+        "filesystem_write": 31
+      },
+      "finding_count": 38,
+      "warning_count": 0,
+      "scan_ms": 2162.11,
+      "total_ms": 3179.03
+    },
+    {
+      "package": "pytz",
+      "version": "2026.6",
+      "purl": "pkg:pypi/pytz@2026.6",
+      "license": "MIT",
+      "artifact_filename": "pytz-2026.6-py2.py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 506321,
+      "artifact_sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+      "files_scanned": 616,
+      "python_files": 6,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dynamic_code": 1,
+        "filesystem_write": 14
+      },
+      "finding_count": 15,
+      "warning_count": 0,
+      "scan_ms": 636.71,
+      "total_ms": 1355.4
+    },
+    {
+      "package": "PyYAML",
+      "version": "6.0.4",
+      "purl": "pkg:pypi/pyyaml@6.0.4",
+      "license": "MIT",
+      "artifact_filename": "pyyaml-6.0.4-cp310-cp310-macosx_10_15_x86_64.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 191158,
+      "artifact_sha256": "78be5a1b05a5d1fd46d0290393e5deeb581fa617585462c1b84f7c6b0cb1e489",
+      "files_scanned": 24,
+      "python_files": 18,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "native_or_hook",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 12,
+        "dynamic_code": 3,
+        "filesystem_write": 3,
+        "native_or_hook": 1
+      },
+      "finding_count": 19,
+      "warning_count": 0,
+      "scan_ms": 2008.54,
+      "total_ms": 3535.08
+    },
+    {
+      "package": "referencing",
+      "version": "0.37.0",
+      "purl": "pkg:pypi/referencing@0.37.0",
+      "license": "MIT",
+      "artifact_filename": "referencing-0.37.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 26766,
+      "artifact_sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+      "files_scanned": 19,
+      "python_files": 13,
+      "max_severity": 2,
+      "capabilities": [
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "env_secrets": 2,
+        "filesystem_write": 1,
+        "network": 1
+      },
+      "finding_count": 4,
+      "warning_count": 0,
+      "scan_ms": 197.17,
+      "total_ms": 712.93
+    },
+    {
+      "package": "requests",
+      "version": "2.34.2",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "license": "Apache-2.0",
+      "artifact_filename": "requests-2.34.2-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 73075,
+      "artifact_sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "files_scanned": 26,
+      "python_files": 19,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 10,
+        "dynamic_code": 3,
+        "env_secrets": 10,
+        "filesystem_write": 10,
+        "network": 14
+      },
+      "finding_count": 47,
+      "warning_count": 0,
+      "scan_ms": 1620.41,
+      "total_ms": 3163.4
+    },
+    {
+      "package": "rich",
+      "version": "15.0.0",
+      "purl": "pkg:pypi/rich@15.0.0",
+      "license": "MIT",
+      "artifact_filename": "rich-15.0.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 310654,
+      "artifact_sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+      "files_scanned": 105,
+      "python_files": 100,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "deserialization_ffi",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 5,
+        "dunder_escape": 13,
+        "dynamic_code": 3,
+        "env_secrets": 5,
+        "filesystem_write": 22,
+        "process_exec": 1
+      },
+      "finding_count": 49,
+      "warning_count": 0,
+      "scan_ms": 3688.8,
+      "total_ms": 4725.14
+    },
+    {
+      "package": "six",
+      "version": "1.17.0",
+      "purl": "pkg:pypi/six@1.17.0",
+      "license": "MIT",
+      "artifact_filename": "six-1.17.0-py2.py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 11050,
+      "artifact_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "files_scanned": 6,
+      "python_files": 1,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 7,
+        "dynamic_code": 3,
+        "filesystem_write": 1
+      },
+      "finding_count": 11,
+      "warning_count": 0,
+      "scan_ms": 321.69,
+      "total_ms": 1569.83
+    },
+    {
+      "package": "sniffio",
+      "version": "1.3.1",
+      "purl": "pkg:pypi/sniffio@1.3.1",
+      "license": "MIT OR Apache-2.0",
+      "artifact_filename": "sniffio-1.3.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 10235,
+      "artifact_sha256": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+      "files_scanned": 13,
+      "python_files": 5,
+      "max_severity": 2,
+      "capabilities": [
+        "network"
+      ],
+      "capability_counts": {
+        "network": 2
+      },
+      "finding_count": 2,
+      "warning_count": 0,
+      "scan_ms": 53.97,
+      "total_ms": 1751.04
+    },
+    {
+      "package": "sortedcontainers",
+      "version": "2.4.0",
+      "purl": "pkg:pypi/sortedcontainers@2.4.0",
+      "license": "Apache 2.0",
+      "artifact_filename": "sortedcontainers-2.4.0-py2.py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 29575,
+      "artifact_sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+      "files_scanned": 9,
+      "python_files": 4,
+      "max_severity": 0,
+      "capabilities": [],
+      "capability_counts": {},
+      "finding_count": 0,
+      "warning_count": 0,
+      "scan_ms": 359.12,
+      "total_ms": 1086.73
+    },
+    {
+      "package": "starlette",
+      "version": "1.10.0",
+      "purl": "pkg:pypi/starlette@1.10.0",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "starlette-1.10.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 80571,
+      "artifact_sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+      "files_scanned": 41,
+      "python_files": 36,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 3,
+        "dynamic_code": 1,
+        "env_secrets": 1,
+        "filesystem_write": 12,
+        "network": 10
+      },
+      "finding_count": 27,
+      "warning_count": 0,
+      "scan_ms": 2400.12,
+      "total_ms": 5300.11
+    },
+    {
+      "package": "tabulate",
+      "version": "0.10.0",
+      "purl": "pkg:pypi/tabulate@0.10.0",
+      "license": "MIT",
+      "artifact_filename": "tabulate-0.10.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 39814,
+      "artifact_sha256": "f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3",
+      "files_scanned": 7,
+      "python_files": 1,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dynamic_code": 1,
+        "filesystem_write": 3
+      },
+      "finding_count": 4,
+      "warning_count": 0,
+      "scan_ms": 393.47,
+      "total_ms": 1141.02
+    },
+    {
+      "package": "tomli",
+      "version": "2.5.0",
+      "purl": "pkg:pypi/tomli@2.5.0",
+      "license": "MIT",
+      "artifact_filename": "tomli-2.5.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 14765,
+      "artifact_sha256": "32a7b79ac57a2e83670ce329ccf675798bc5a2094783a63676866b70503f2e2b",
+      "files_scanned": 9,
+      "python_files": 4,
+      "max_severity": 1,
+      "capabilities": [
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "filesystem_write": 1
+      },
+      "finding_count": 1,
+      "warning_count": 0,
+      "scan_ms": 467.68,
+      "total_ms": 1883.88
+    },
+    {
+      "package": "tomli-w",
+      "version": "1.2.0",
+      "purl": "pkg:pypi/tomli-w@1.2.0",
+      "license": "UNKNOWN",
+      "artifact_filename": "tomli_w-1.2.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 6675,
+      "artifact_sha256": "188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90",
+      "files_scanned": 7,
+      "python_files": 2,
+      "max_severity": 1,
+      "capabilities": [
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "filesystem_write": 1
+      },
+      "finding_count": 1,
+      "warning_count": 0,
+      "scan_ms": 59.01,
+      "total_ms": 683.76
+    },
+    {
+      "package": "tqdm",
+      "version": "4.70.1",
+      "purl": "pkg:pypi/tqdm@4.70.1",
+      "license": "MPL-2.0 AND MIT",
+      "artifact_filename": "tqdm-4.70.1-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 80199,
+      "artifact_sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+      "files_scanned": 39,
+      "python_files": 31,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 4,
+        "dynamic_code": 2,
+        "env_secrets": 6,
+        "filesystem_write": 15,
+        "network": 5,
+        "process_exec": 1
+      },
+      "finding_count": 33,
+      "warning_count": 0,
+      "scan_ms": 1564.84,
+      "total_ms": 2796.56
+    },
+    {
+      "package": "typing-extensions",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "license": "PSF-2.0",
+      "artifact_filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 45571,
+      "artifact_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "files_scanned": 5,
+      "python_files": 1,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "network"
+      ],
+      "capability_counts": {
+        "dunder_escape": 55,
+        "dynamic_code": 2,
+        "network": 1
+      },
+      "finding_count": 58,
+      "warning_count": 0,
+      "scan_ms": 903.51,
+      "total_ms": 2520.01
+    },
+    {
+      "package": "tzdata",
+      "version": "2026.6",
+      "purl": "pkg:pypi/tzdata@2026.6",
+      "license": "Apache-2.0",
+      "artifact_filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 348210,
+      "artifact_sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "files_scanned": 633,
+      "python_files": 22,
+      "max_severity": 0,
+      "capabilities": [],
+      "capability_counts": {},
+      "finding_count": 0,
+      "warning_count": 0,
+      "scan_ms": 343.98,
+      "total_ms": 1121.26
+    },
+    {
+      "package": "urllib3",
+      "version": "2.8.0",
+      "purl": "pkg:pypi/urllib3@2.8.0",
+      "license": "MIT",
+      "artifact_filename": "urllib3-2.8.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 135717,
+      "artifact_sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+      "files_scanned": 42,
+      "python_files": 36,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dynamic_code": 2,
+        "env_secrets": 2,
+        "filesystem_write": 2,
+        "network": 38
+      },
+      "finding_count": 44,
+      "warning_count": 0,
+      "scan_ms": 2738.99,
+      "total_ms": 3680.5
+    },
+    {
+      "package": "wcwidth",
+      "version": "0.9.5",
+      "purl": "pkg:pypi/wcwidth@0.9.5",
+      "license": "UNKNOWN",
+      "artifact_filename": "wcwidth-0.9.5-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 329353,
+      "artifact_sha256": "ef205150ff317032d633de2d8ca26d03dc8d5ba6a00294f6acfd1d0cfe1365d6",
+      "files_scanned": 59,
+      "python_files": 52,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dynamic_code": 2,
+        "env_secrets": 5,
+        "filesystem_write": 5
+      },
+      "finding_count": 12,
+      "warning_count": 0,
+      "scan_ms": 10186.13,
+      "total_ms": 12126.95
+    },
+    {
+      "package": "Werkzeug",
+      "version": "3.1.9",
+      "purl": "pkg:pypi/werkzeug@3.1.9",
+      "license": "BSD-3-Clause",
+      "artifact_filename": "werkzeug-3.1.9-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 228700,
+      "artifact_sha256": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab",
+      "files_scanned": 63,
+      "python_files": 52,
+      "max_severity": 5,
+      "capabilities": [
+        "dunder_escape",
+        "dynamic_code",
+        "process_exec",
+        "env_secrets",
+        "network",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "dunder_escape": 17,
+        "dynamic_code": 10,
+        "env_secrets": 8,
+        "filesystem_write": 30,
+        "network": 95,
+        "process_exec": 6
+      },
+      "finding_count": 166,
+      "warning_count": 0,
+      "scan_ms": 1522.34,
+      "total_ms": 3251.21
+    },
+    {
+      "package": "wheel",
+      "version": "0.48.0",
+      "purl": "pkg:pypi/wheel@0.48.0",
+      "license": "MIT",
+      "artifact_filename": "wheel-0.48.0-py3-none-any.whl",
+      "artifact_kind": "wheel",
+      "artifact_bytes": 33320,
+      "artifact_sha256": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
+      "files_scanned": 20,
+      "python_files": 15,
+      "max_severity": 4,
+      "capabilities": [
+        "dynamic_code",
+        "deserialization_ffi",
+        "env_secrets",
+        "filesystem_write"
+      ],
+      "capability_counts": {
+        "deserialization_ffi": 1,
+        "dynamic_code": 1,
+        "env_secrets": 3,
+        "filesystem_write": 31
+      },
+      "finding_count": 36,
+      "warning_count": 0,
+      "scan_ms": 262.9,
+      "total_ms": 1106.83
+    }
+  ],
+  "errors": []
+}

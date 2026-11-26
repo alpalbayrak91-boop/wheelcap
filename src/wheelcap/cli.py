@@ -15,6 +15,7 @@ from typing import Optional, Sequence
 from . import __version__
 from .diff import diff_scans
 from .extractor import scan_path
+from .pypi_audit import CURATED_TOP50_PYPI, audit_pypi_batch
 from .sbom_receipt import (
     build_cyclonedx_pep770,
     build_rfc6962_receipt,
@@ -75,6 +76,19 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_audit_pypi(args: argparse.Namespace) -> int:
+    pkgs = list(CURATED_TOP50_PYPI) if args.top50 else list(args.packages)
+    if not pkgs:
+        raise ValueError("NO_PACKAGES_SPECIFIED")
+    dataset, receipt = audit_pypi_batch(pkgs, max_workers=args.workers)
+    if args.dataset_out:
+        _write_json(args.dataset_out, dataset)
+    if args.receipt_out:
+        _write_json(args.receipt_out, receipt)
+    print(json.dumps(dataset["summary"], indent=2, ensure_ascii=True))
+    return 0 if dataset["summary"]["packages_failed"] == 0 else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="wheelcap",
@@ -109,6 +123,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_srv.add_argument("--host", default=None)
     p_srv.add_argument("--port", type=int, default=None)
     p_srv.set_defaults(func=_cmd_serve)
+
+    p_pypi = sub.add_parser("audit-pypi", help="Fetch, SHA-256 verify, and statically audit PyPI packages into an open dataset")
+    p_pypi.add_argument("packages", nargs="*", help="PyPI package names (or pass --top50)")
+    p_pypi.add_argument("--top50", action="store_true", help="Audit curated Top-50 PyPI pure-Python ecosystem packages")
+    p_pypi.add_argument("--workers", type=int, default=6)
+    p_pypi.add_argument("--dataset-out", default=None, help="Write open JSON capability dataset")
+    p_pypi.add_argument("--receipt-out", default=None, help="Write offline RFC 6962 dataset Merkle receipt")
+    p_pypi.set_defaults(func=_cmd_audit_pypi)
 
     return p
 

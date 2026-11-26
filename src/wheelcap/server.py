@@ -5,11 +5,12 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import signal
 import threading
 import time
 from socketserver import ThreadingMixIn
-from typing import Any, Callable, Dict, Iterable, List, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 from . import __version__
@@ -19,6 +20,22 @@ from .sbom_receipt import build_cyclonedx_pep770, build_rfc6962_receipt, build_s
 
 MAX_REQUEST_BYTES = 128 * 1024
 START_TIME = time.monotonic()
+_DATASET_CACHE: Optional[Dict[str, Any]] = None
+
+
+def _load_bundled_dataset() -> Dict[str, Any]:
+    global _DATASET_CACHE
+    if _DATASET_CACHE is not None:
+        return _DATASET_CACHE
+    candidates = (
+        pathlib.Path("/app/datasets/pypi_top50_capabilities.json"),
+        pathlib.Path(__file__).resolve().parents[2] / "datasets" / "pypi_top50_capabilities.json",
+    )
+    for p in candidates:
+        if p.is_file():
+            _DATASET_CACHE = json.loads(p.read_text(encoding="utf-8"))
+            return _DATASET_CACHE
+    return {"schema": "wheelcap-pypi-dataset-v1", "summary": {"packages_audited": 0}, "packages": []}
 
 LANDING_HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -26,7 +43,7 @@ LANDING_HTML = """<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
-  <title>WheelCap v0.1.1 — Python Capability Diff &amp; PEP 770 Receipt API</title>
+  <title>WheelCap v0.2.0 — Python Capability Diff &amp; PEP 770 Receipt API</title>
   <style>
     :root { --bg: #0b1120; --card: #111827; --border: #263248; --fg: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444; }
     * { box-sizing: border-box; }
@@ -51,9 +68,9 @@ LANDING_HTML = """<!DOCTYPE html>
 <body>
   <main>
     <section class="card">
-      <h1>WheelCap v0.1.1 &mdash; Live Cloud Run API</h1>
-      <p class="muted">Zero-dependency Pure Python capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX 1.6 metadata serializer, SARIF 2.1.0 emitter, and offline RFC 6962 Merkle receipt generator. Zero AI, MIT licensed, scale-to-zero Cloud Run Always-Free.</p>
-      <p class="muted">Endpoints: <code>GET /readyz</code> &middot; <code>POST /api/scan-code</code> &middot; <code>POST /api/diff-code</code> &middot; <code>POST /api/verify-receipt</code> &middot; <a href="https://github.com/alpalbayrak91-boop/wheelcap" target="_blank" rel="noopener">GitHub Repo</a></p>
+      <h1>WheelCap v0.2.0 &mdash; Live Cloud Run API</h1>
+      <p class="muted">Zero-dependency Pure Python capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX 1.6 metadata serializer, SARIF 2.1.0 emitter, offline RFC 6962 Merkle receipt generator, and open Top-50 PyPI capability metadata dataset. Zero AI, MIT licensed, scale-to-zero Cloud Run Always-Free.</p>
+      <p class="muted">Endpoints: <code>GET /readyz</code> &middot; <code>GET /api/dataset</code> &middot; <code>POST /api/scan-code</code> &middot; <code>POST /api/diff-code</code> &middot; <code>POST /api/verify-receipt</code> &middot; <a href="https://github.com/alpalbayrak91-boop/wheelcap" target="_blank" rel="noopener">GitHub Repo</a></p>
     </section>
 
     <section class="card">
@@ -209,6 +226,7 @@ def wsgi_app(environ: Dict[str, Any], start_response: Callable[..., Any]) -> Ite
             return [b""] if method == "HEAD" else [body]
 
         if path in ("/readyz", "/health") and method in ("GET", "HEAD"):
+            ds = _load_bundled_dataset()
             return send_json(
                 {
                     "ready": True,
@@ -216,8 +234,12 @@ def wsgi_app(environ: Dict[str, Any], start_response: Callable[..., Any]) -> Ite
                     "version": __version__,
                     "uptime_seconds": round(time.monotonic() - START_TIME, 2),
                     "capabilities_supported": sorted(CAPABILITY_SEVERITY.keys()),
+                    "bundled_dataset_packages": int((ds.get("summary") or {}).get("packages_audited", 0)),
                 }
             )
+
+        if path == "/api/dataset" and method in ("GET", "HEAD"):
+            return send_json(_load_bundled_dataset())
 
         if path == "/api/scan-code" and method == "POST":
             body = _read_json_body(environ)
