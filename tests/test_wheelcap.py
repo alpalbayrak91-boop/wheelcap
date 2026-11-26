@@ -518,6 +518,128 @@ class WheelCapTestSuite(unittest.TestCase):
                 rc_diff_bad = cli.main(["diff", str(v1_whl), str(v2_bad_whl)])
             self.assertEqual(rc_diff_bad, 2)
 
+    def test_16_oversized_python_member_stream_hashed_and_fail_closed(self) -> None:
+        base = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": b"x = 1\n"}), "base.whl")
+        padded = b"import subprocess\nsubprocess.Popen(['id'])\n#" + (b"A" * (2 * 1024 * 1024 + 64)) + b"\n"
+        cand = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": padded}), "cand.whl")
+        self.assertIn("pkg/__init__.py", cand.file_hashes)
+        self.assertIn("opaque_or_unscanned", cand.capabilities)
+        diff = diff_scans(base, cand)
+        self.assertEqual(diff.verdict, "CAPABILITY_ESCALATION")
+        self.assertEqual(diff.risk_escalation, "CRITICAL")
+        self.assertEqual(diff.exit_code_recommended, 2)
+
+    def test_17_pep263_latin1_and_unparseable_python_fail_closed(self) -> None:
+        base = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": b"x = 1\n"}), "base.whl")
+        latin1_src = b"# -*- coding: latin-1 -*-\nimport subprocess\nsubprocess.Popen(['id'])\n\xe9 = 1\n"
+        cand = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": latin1_src}), "latin1.whl")
+        self.assertIn("process_exec", cand.capabilities)
+        self.assertEqual(diff_scans(base, cand).exit_code_recommended, 2)
+
+        broken_cand = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": b"def broken(:\n"}), "broken.whl")
+        self.assertIn("opaque_or_unscanned", broken_cand.capabilities)
+        self.assertEqual(diff_scans(base, broken_cand).exit_code_recommended, 2)
+
+    def test_18_pyc_nested_archive_and_data_scripts_caught(self) -> None:
+        base = scan_wheel_bytes(_make_wheel_bytes({"pkg/__init__.py": b"x = 1\n"}), "base.whl")
+        pyc_cand = scan_wheel_bytes(
+            _make_wheel_bytes({"pkg/__init__.py": b"x = 1\n", "pkg/evil.pyc": b"\x00\x00\x00\x00fake"}), "pyc.whl"
+        )
+        self.assertIn("opaque_or_unscanned", pyc_cand.capabilities)
+        self.assertEqual(diff_scans(base, pyc_cand).exit_code_recommended, 2)
+
+        script_cand = scan_wheel_bytes(
+            _make_wheel_bytes(
+                {
+                    "pkg/__init__.py": b"x = 1\n",
+                    "pkg-1.0.data/scripts/mycli": b"#!/usr/bin/env python3\nimport subprocess\nsubprocess.run(['id'])\n",
+                }
+            ),
+            "script.whl",
+        )
+        self.assertIn("process_exec", script_cand.capabilities)
+        self.assertEqual(diff_scans(base, script_cand).exit_code_recommended, 2)
+
+        nested_cand = scan_wheel_bytes(
+            _make_wheel_bytes({"pkg/__init__.py": b"x = 1\n", "pkg/payload.zip": b"PK\x05\x06" + b"\x00" * 18}),
+            "nested.whl",
+        )
+        self.assertIn("opaque_or_unscanned", nested_cand.capabilities)
+
+    def test_19_sdist_symlink_fail_closed_and_target_scanned(self) -> None:
+        buf = io.BytesIO()
+        mal = b"import subprocess\nsubprocess.Popen(['id'])\n"
+        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            ti = tarfile.TarInfo("p-1/README.txt")
+            ti.size = len(mal)
+            tf.addfile(ti, io.BytesIO(mal))
+            ln = tarfile.TarInfo("p-1/pkg/__init__.py")
+            ln.type = tarfile.SYMTYPE
+            ln.linkname = "../README.txt"
+            tf.addfile(ln)
+        res = scan_sdist_bytes(buf.getvalue(), "symlink.tar.gz")
+        self.assertIn("opaque_or_unscanned", res.capabilities)
+        self.assertIn("process_exec", res.capabilities)
+
+    def test_20_sdist_pax_long_name_memory_bomb_rejected_streaming(self) -> None:
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.PAX_FORMAT) as tf:
+            for _ in range(10):
+                ti = tarfile.TarInfo("p-1/" + ("a" * (256 * 1024)))
+                ti.type = tarfile.DIRTYPE
+                tf.addfile(ti)
+        with self.assertRaises(ValueError):
+            scan_sdist_bytes(buf.getvalue(), "paxbomb.tar.gz")
+
+    def test_21_deep_attr_chain_and_wsgi_nested_json_no_recursion_crash(self) -> None:
+        deep_code = "a" + (".a" * 5000)
+        findings, warnings = scan_python_source(deep_code, "deep.py")
+        self.assertTrue(len(findings) >= 1)
+        self.assertTrue(any("AST_RECURSION_LIMIT" in w for w in warnings))
+
+        status, _, body = _call_wsgi("POST", "/api/scan-code", b"[" * 100000)
+        self.assertEqual(status, "400 Bad Request")
+        self.assertIn("INVALID_JSON_BODY", json.loads(body.decode("utf-8"))["detail"])
+
+    def test_22_diff_tracks_duplicate_symbol_count_increase(self) -> None:
+        base = scan_wheel_bytes(
+            _make_wheel_bytes({"pkg/core.py": b"import subprocess\nsubprocess.Popen(['ls'])\n"}), "v1.whl"
+        )
+        cand = scan_wheel_bytes(
+            _make_wheel_bytes(
+                {"pkg/core.py": b"import subprocess\nsubprocess.Popen(['ls'])\nsubprocess.Popen(['id'])\n"}
+            ),
+            "v2.whl",
+        )
+        diff = diff_scans(base, cand)
+        self.assertTrue(len(diff.new_findings) >= 1)
+        self.assertEqual(diff.verdict, "CAPABILITY_ESCALATION")
+        self.assertEqual(diff.exit_code_recommended, 2)
+
+    def test_23_scan_directory_skips_fifo_non_regular_files(self) -> None:
+        import os
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = pathlib.Path(tmpdir)
+            (tmp / "clean.py").write_text("x = 1 + 2\n", encoding="utf-8")
+            fifo_path = tmp / "pipe.fifo"
+            os.mkfifo(fifo_path)
+            res = scan_path(str(tmp))
+            self.assertEqual(res.python_files, 1)
+            self.assertTrue(any("SKIP_NON_REGULAR" in w for w in res.warnings))
+
+    def test_24_receipt_declares_integrity_only_and_artifact_sha256(self) -> None:
+        whl = _make_wheel_bytes({"pkg/core.py": b"x = 1\n"})
+        res = scan_wheel_bytes(whl, "pkg.whl")
+        rcpt = build_rfc6962_receipt(res)
+        self.assertEqual(rcpt["authentication"], "unauthenticated_integrity_checksum_only")
+        self.assertEqual(len(rcpt["artifact_sha256"]), 64)
+        bad_size = dict(rcpt)
+        bad_size["tree_size"] = 999
+        ver = verify_rfc6962_receipt(bad_size)
+        self.assertFalse(ver["verified"])
+        self.assertEqual(ver["reason"], "RFC6962_TREE_SIZE_MISMATCH")
+
 
 if __name__ == "__main__":
     unittest.main()

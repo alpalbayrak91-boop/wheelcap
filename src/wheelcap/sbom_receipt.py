@@ -192,8 +192,10 @@ def build_rfc6962_receipt(scan: ScanResult, diff: Optional[DiffResult] = None) -
     root_hex = rfc6962_merkle_root([p.encode("utf-8") for p in leaf_payloads])
     return {
         "schema": "wheelcap-rfc6962-receipt-v1",
+        "authentication": "unauthenticated_integrity_checksum_only",
         "tool_version": __version__,
         "target": scan.target,
+        "artifact_sha256": scan.artifact_sha256,
         "tree_size": len(leaf_payloads),
         "merkle_root_sha256": root_hex,
         "leaves_jcs": leaf_payloads,

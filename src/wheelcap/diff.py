@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import asdict, dataclass
-from typing import Dict, List, Set
+from typing import Dict, List, Set, Tuple
 
 from .extractor import CAPABILITY_SEVERITY, Finding, ScanResult
 
@@ -49,24 +50,35 @@ def diff_scans(baseline: ScanResult, candidate: ScanResult) -> DiffResult:
     removed = sorted(base_caps - cand_caps, key=lambda c: (-CAPABILITY_SEVERITY.get(c, 0), c))
     unchanged = sorted(base_caps & cand_caps, key=lambda c: (-CAPABILITY_SEVERITY.get(c, 0), c))
 
-    base_finding_sigs = {
+    base_sig_counts: Counter[Tuple[str, str, str]] = Counter(
         (f.capability, _normalize_py_key(f.file), f.symbol) for f in baseline.findings
-    }
-    new_findings: List[Finding] = [
-        f
-        for f in candidate.findings
-        if (f.capability, _normalize_py_key(f.file), f.symbol) not in base_finding_sigs
-    ]
+    )
+    seen_cand_counts: Counter[Tuple[str, str, str]] = Counter()
+    new_findings: List[Finding] = []
+    for f in candidate.findings:
+        sig = (f.capability, _normalize_py_key(f.file), f.symbol)
+        seen_cand_counts[sig] += 1
+        if seen_cand_counts[sig] > base_sig_counts[sig]:
+            new_findings.append(f)
+
+    def _is_tracked_code_file(p: str) -> bool:
+        low = p.lower()
+        return (
+            not _is_packaging_metadata(p)
+            and (
+                low.endswith(".py")
+                or low.endswith(".pth")
+                or low.endswith(".pyc")
+                or low.endswith(".pyo")
+                or "/scripts/" in low
+            )
+        )
 
     base_py_map: Dict[str, str] = {
-        _normalize_py_key(k): v
-        for k, v in baseline.file_hashes.items()
-        if not _is_packaging_metadata(k) and (k.endswith(".py") or k.endswith(".pth"))
+        _normalize_py_key(k): v for k, v in baseline.file_hashes.items() if _is_tracked_code_file(k)
     }
     cand_py_map: Dict[str, str] = {
-        _normalize_py_key(k): v
-        for k, v in candidate.file_hashes.items()
-        if not _is_packaging_metadata(k) and (k.endswith(".py") or k.endswith(".pth"))
+        _normalize_py_key(k): v for k, v in candidate.file_hashes.items() if _is_tracked_code_file(k)
     }
 
     phantom_files = sorted(k for k in cand_py_map if k not in base_py_map)

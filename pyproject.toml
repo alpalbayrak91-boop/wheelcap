@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wheelcap"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-dependency Python wheel capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX metadata serializer, and offline RFC 6962 receipt verifier"
 readme = "README.md"
 license = { text = "MIT" }

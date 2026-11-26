@@ -8,6 +8,8 @@ import json
 import os
 import pathlib
 import sys
+import tarfile
+import zipfile
 from typing import Optional, Sequence
 
 from . import __version__
@@ -114,7 +116,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except (ValueError, FileNotFoundError, zipfile.BadZipFile, tarfile.TarError, OSError, RecursionError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "detail": str(exc), "fail_closed": True}, ensure_ascii=True))
+        return 2
 
 
 if __name__ == "__main__":
