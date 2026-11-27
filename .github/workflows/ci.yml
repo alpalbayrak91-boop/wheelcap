@@ -44,3 +44,12 @@ jobs:
           python -m pip install -e .
           python -W error::DeprecationWarning -m unittest discover -s tests -v
           python bench/wheelbench_60/run_wheelbench.py
+
+  verify-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and verify Lean 4 formal soundness kernel
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
+          ~/.elan/bin/lean --trust=0 -DwarningAsError=true formal/WheelCapFormal.lean

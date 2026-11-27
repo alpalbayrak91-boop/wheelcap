@@ -18,7 +18,7 @@ import zlib
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Set, Tuple, Union
 
-from .deobfuscate import build_const_symtab, fold_ast_string
+from .deobfuscate import build_const_symtab, fold_ast_string, iter_ast_bounded
 from .native_scanner import scan_native_binary_symbols, scan_native_source_symbols
 from .taxonomy import CAPABILITY_SEVERITY, resolve_taxonomy
 
@@ -406,7 +406,7 @@ def scan_python_source(
             )
         )
         return findings, warnings
-    except RecursionError:
+    except (RecursionError, MemoryError):
         warnings.append(f"AST_RECURSION_LIMIT:{safe_filename}")
         findings.append(
             Finding(
@@ -414,8 +414,8 @@ def scan_python_source(
                 severity=CAPABILITY_SEVERITY["opaque_or_unscanned"],
                 file=safe_filename,
                 line=1,
-                symbol="ast_depth",
-                detail="Deeply nested Python AST exceeded parser recursion guard (fail-closed)",
+                symbol="ast_recursion_limit",
+                detail="Deeply nested Python AST exceeded parser recursion/memory guard (fail-closed)",
                 obfuscated=True,
             )
         )
@@ -441,11 +441,21 @@ def scan_python_source(
         )
 
     try:
-        nodes = list(ast.walk(tree))
-    except RecursionError:
+        nodes, depth_violation = iter_ast_bounded(tree)
+    except (RecursionError, MemoryError):
         warnings.append(f"AST_RECURSION_LIMIT:{safe_filename}")
-        add("opaque_or_unscanned", 1, "ast_depth", "Deeply nested Python AST exceeded walker recursion guard (fail-closed)", True)
+        add("opaque_or_unscanned", 1, "ast_recursion_limit", "Deeply nested Python AST exceeded walker recursion guard (fail-closed)", True)
         return findings, warnings
+
+    if depth_violation is not None:
+        warnings.append(f"AST_RECURSION_LIMIT:{safe_filename}")
+        add(
+            "opaque_or_unscanned",
+            1,
+            "ast_recursion_limit",
+            f"Deeply nested Python AST exceeded static inspection guard ({depth_violation}; fail-closed)",
+            True,
+        )
 
     # Pass 1: Standard imports
     for node in nodes:

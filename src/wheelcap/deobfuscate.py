@@ -27,6 +27,58 @@ MAX_SYMTAB_STEPS = 8192
 MAX_FOLDED_STR_LEN = 4096
 MAX_JOIN_ELEMENTS = 256
 MAX_INT_MAGNITUDE = 1 << 24
+MAX_AST_DEPTH = 256
+MAX_ATTR_CHAIN_DEPTH = 128
+MAX_AST_NODES = 250_000
+
+
+def iter_ast_bounded(
+    root: ast.AST,
+    max_ast_depth: int = MAX_AST_DEPTH,
+    max_attr_chain: int = MAX_ATTR_CHAIN_DEPTH,
+    max_nodes: int = MAX_AST_NODES,
+) -> Tuple[List[ast.AST], Optional[str]]:
+    """Iteratively traverse an AST on an explicit stack without Python call-stack recursion.
+
+    Returns (visited_nodes, violation_reason) where violation_reason is None when
+    structural AST depth, attribute-chain depth, and node count remain within bounds.
+    Linear if/elif chains do not inflate structural nesting depth.
+    """
+    nodes: List[ast.AST] = []
+    violation: Optional[str] = None
+    init_attr = 1 if isinstance(root, ast.Attribute) else 0
+    stack: List[Tuple[ast.AST, int, int]] = [(root, 1, init_attr)]
+
+    while stack:
+        node, struct_depth, attr_depth = stack.pop()
+        if attr_depth > max_attr_chain:
+            if violation is None:
+                violation = "attr_chain_depth"
+            continue
+        if struct_depth > max_ast_depth:
+            if violation is None:
+                violation = "ast_depth"
+            continue
+        nodes.append(node)
+        if len(nodes) >= max_nodes:
+            if violation is None:
+                violation = "ast_node_budget"
+            break
+
+        elif_child: Optional[ast.AST] = None
+        if isinstance(node, ast.If) and len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
+            elif_child = node.orelse[0]
+
+        children = list(ast.iter_child_nodes(node))
+        for child in reversed(children):
+            next_struct = struct_depth if (child is elif_child) else (struct_depth + 1)
+            if isinstance(child, ast.Attribute):
+                next_attr = (attr_depth + 1) if isinstance(node, ast.Attribute) else 1
+            else:
+                next_attr = 0
+            stack.append((child, next_struct, next_attr))
+
+    return nodes, violation
 
 
 def _resolve_call_name(func: ast.AST, aliases: Optional[Dict[str, str]] = None) -> str:
@@ -56,69 +108,95 @@ def fold_ast_int(
     depth: int = 0,
     budget: Optional[List[int]] = None,
 ) -> Optional[int]:
-    """Safely evaluate constant integer expressions up to MAX_FOLD_DEPTH and step budget without eval."""
+    """Safely evaluate constant integer expressions iteratively on an explicit stack without eval."""
     if budget is None:
         budget = [MAX_FOLD_STEPS]
-    budget[0] -= 1
-    if node is None or depth > MAX_FOLD_DEPTH or budget[0] <= 0:
+    if node is None:
+        budget[0] -= 1
         return None
-    if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
-        if abs(node.value) <= MAX_INT_MAGNITUDE:
-            return int(node.value)
-        return None
-    if isinstance(node, ast.Name) and int_env and node.id in int_env:
-        return int_env[node.id]
-    if isinstance(node, ast.UnaryOp):
-        operand = fold_ast_int(node.operand, int_env, depth + 1, budget)
-        if operand is None:
-            return None
-        if isinstance(node.op, ast.USub):
-            return -operand
-        if isinstance(node.op, ast.UAdd):
-            return operand
-        if isinstance(node.op, ast.Invert):
-            return ~operand
-    if isinstance(node, ast.BinOp):
-        left = fold_ast_int(node.left, int_env, depth + 1, budget)
-        if left is None or budget[0] <= 0:
-            return None
-        right = fold_ast_int(node.right, int_env, depth + 1, budget)
-        if right is None:
-            return None
-        val: Optional[int] = None
-        if isinstance(node.op, ast.Add):
-            val = left + right
-        elif isinstance(node.op, ast.Sub):
-            val = left - right
-        elif isinstance(node.op, ast.Mult) and abs(left) <= 4096 and abs(right) <= 4096:
-            val = left * right
-        elif isinstance(node.op, ast.BitXor):
-            val = left ^ right
-        elif isinstance(node.op, ast.BitOr):
-            val = left | right
-        elif isinstance(node.op, ast.BitAnd):
-            val = left & right
-        elif isinstance(node.op, ast.LShift) and 0 <= right <= 16:
-            val = left << right
-        elif isinstance(node.op, ast.RShift) and 0 <= right <= 16:
-            val = left >> right
-        elif isinstance(node.op, ast.FloorDiv) and right != 0:
-            val = left // right
-        elif isinstance(node.op, ast.Mod) and right != 0:
-            val = left % right
-        if val is not None and abs(val) <= MAX_INT_MAGNITUDE:
-            return val
-    if (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "ord"
-        and len(node.args) == 1
-        and isinstance(node.args[0], ast.Constant)
-        and isinstance(node.args[0].value, str)
-        and len(node.args[0].value) == 1
-    ):
-        return ord(node.args[0].value)
-    return None
+
+    work: List[Tuple[ast.AST, int, bool]] = [(node, depth, False)]
+    vals: List[Optional[int]] = []
+
+    while work:
+        cur, cur_d, expanded = work.pop()
+        if not expanded:
+            budget[0] -= 1
+            if cur_d > MAX_FOLD_DEPTH or budget[0] <= 0:
+                vals.append(None)
+                continue
+            if isinstance(cur, ast.Constant) and isinstance(cur.value, int) and not isinstance(cur.value, bool):
+                vals.append(int(cur.value) if abs(cur.value) <= MAX_INT_MAGNITUDE else None)
+                continue
+            if isinstance(cur, ast.Name) and int_env and cur.id in int_env:
+                vals.append(int_env[cur.id])
+                continue
+            if (
+                isinstance(cur, ast.Call)
+                and isinstance(cur.func, ast.Name)
+                and cur.func.id == "ord"
+                and len(cur.args) == 1
+                and isinstance(cur.args[0], ast.Constant)
+                and isinstance(cur.args[0].value, str)
+                and len(cur.args[0].value) == 1
+            ):
+                vals.append(ord(cur.args[0].value))
+                continue
+            if isinstance(cur, ast.UnaryOp) and isinstance(cur.op, (ast.USub, ast.UAdd, ast.Invert)):
+                work.append((cur, cur_d, True))
+                work.append((cur.operand, cur_d + 1, False))
+                continue
+            if isinstance(cur, ast.BinOp):
+                work.append((cur, cur_d, True))
+                work.append((cur.right, cur_d + 1, False))
+                work.append((cur.left, cur_d + 1, False))
+                continue
+            vals.append(None)
+        else:
+            if isinstance(cur, ast.UnaryOp):
+                operand = vals.pop()
+                if operand is None:
+                    vals.append(None)
+                elif isinstance(cur.op, ast.USub):
+                    out_u = -operand
+                    vals.append(out_u if abs(out_u) <= MAX_INT_MAGNITUDE else None)
+                elif isinstance(cur.op, ast.UAdd):
+                    vals.append(operand)
+                elif isinstance(cur.op, ast.Invert):
+                    out_i = ~operand
+                    vals.append(out_i if abs(out_i) <= MAX_INT_MAGNITUDE else None)
+                else:
+                    vals.append(None)
+            elif isinstance(cur, ast.BinOp):
+                right = vals.pop()
+                left = vals.pop()
+                if left is None or right is None:
+                    vals.append(None)
+                    continue
+                val: Optional[int] = None
+                if isinstance(cur.op, ast.Add):
+                    val = left + right
+                elif isinstance(cur.op, ast.Sub):
+                    val = left - right
+                elif isinstance(cur.op, ast.Mult) and abs(left) <= 4096 and abs(right) <= 4096:
+                    val = left * right
+                elif isinstance(cur.op, ast.BitXor):
+                    val = left ^ right
+                elif isinstance(cur.op, ast.BitOr):
+                    val = left | right
+                elif isinstance(cur.op, ast.BitAnd):
+                    val = left & right
+                elif isinstance(cur.op, ast.LShift) and 0 <= right <= 16:
+                    val = left << right
+                elif isinstance(cur.op, ast.RShift) and 0 <= right <= 16:
+                    val = left >> right
+                elif isinstance(cur.op, ast.FloorDiv) and right != 0:
+                    val = left // right
+                elif isinstance(cur.op, ast.Mod) and right != 0:
+                    val = left % right
+                vals.append(val if (val is not None and abs(val) <= MAX_INT_MAGNITUDE) else None)
+
+    return vals[-1] if vals else None
 
 
 def _cap_str(val: Optional[str]) -> Optional[str]:
