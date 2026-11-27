@@ -1,0 +1,31 @@
+{
+  "title": "WheelCap v2.0.0: Multi-Layered Source-to-Wheel Differential Capability Gate, Constant-Folding Reflection Analysis, and Formally Verified Attestations for Python Supply Chains",
+  "upload_type": "software",
+  "description": "Zero-dependency Pure Python 3.10+ supply-chain differential capability analyzer uniting bounded constant-folding reflection de-obfuscation, cross-platform ELF/PE/Mach-O native binary symbol triage, PEP 427 .dist-info/RECORD fail-closed verification, PEP 770 CycloneDX 1.6 SBOM generation, OASIS SARIF v2.1.0 reporting, SLSA v1.0 in-toto provenance, RFC 8785 JCS + RFC 6962 Merkle audit receipts, the reproducible WheelBench-60 benchmark, and a machine-checked Pure-Init Lean 4 soundness kernel.",
+  "creators": [
+    {
+      "name": "Albayrak, Alp",
+      "affiliation": "Independent Security Researcher",
+      "orcid": "0009-0008-9737-4477"
+    }
+  ],
+  "keywords": [
+    "Python supply-chain security",
+    "wheel verification",
+    "capability analysis",
+    "PEP 770",
+    "CycloneDX 1.6",
+    "SARIF 2.1.0",
+    "SLSA v1.0",
+    "in-toto",
+    "DSSE",
+    "RFC 6962",
+    "RFC 8785",
+    "Lean 4",
+    "formal verification",
+    "Model Context Protocol"
+  ],
+  "license": "MIT",
+  "version": "2.0.0",
+  "access_right": "open"
+}

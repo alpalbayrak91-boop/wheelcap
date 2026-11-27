@@ -1,0 +1,1258 @@
+{
+  "benchmark": "WheelBench-60",
+  "wheelcap_version": "2.0.0",
+  "total_packages": 60,
+  "benign_packages": 30,
+  "adversarial_packages": 30,
+  "confusion_matrix": {
+    "TP": 30,
+    "TN": 30,
+    "FP": 0,
+    "FN": 0
+  },
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "accuracy": 1.0,
+    "f1_score": 1.0
+  },
+  "wilson_95_ci": {
+    "precision": [
+      0.886487,
+      1.0
+    ],
+    "recall_sensitivity": [
+      0.886487,
+      1.0
+    ],
+    "specificity": [
+      0.886487,
+      1.0
+    ],
+    "accuracy": [
+      0.939828,
+      1.0
+    ]
+  },
+  "latency_ms": {
+    "total_ms": 121.98,
+    "mean_ms": 2.033,
+    "median_p50_ms": 1.9269,
+    "p95_ms": 3.637,
+    "max_ms": 5.3958
+  },
+  "rfc6962_merkle_tree": {
+    "tree_size": 60,
+    "merkle_root_sha256": "50e805f0fabe0875128e0cdc8c0a9f3ddd8cf0e9216f3f3b7f1095cecb9f34ea",
+    "leaf_0_audit_path_sha256": [
+      "d9ad3845ce3cd96eccf8d20a66f1346a14b527fa2784b2ab87cdb168ab6cf467",
+      "1ebe9e2b3791e2bb313d639cbbfa9ad54cad9ef716159bf6e61d403e935ec97c",
+      "1f25dd934efeb47145149837c09c0fa8853b6626a3b7523652d82683c5c2b5ca",
+      "1c6d226f74a8c131bfa4a2200722cf92e7598a45ec285f45b9da4cd3f4df0fc7",
+      "21849dcf97dc5b982d4747782e3ecbd0e10939f54749e031196b66984a7234a6",
+      "164977d92c30743bc14455ea0d6314ef5fe1e0bdca23cb7a81b22e15d3d006da"
+    ],
+    "leaf_59_audit_path_sha256": [
+      "9fc4a954d66b9da4a1f80348d751e3d1c49f8811c8b147bf9e2daf593b1c76c7",
+      "15444a2f669270d4f0286c7d1fa992b977dc0a85c4b6b57db059606676b0fed1",
+      "41402f492ac61b17bab50f9d1ead992c27e931adad676963ded2c301d7e3d6ae",
+      "9187e2b6ace9ade10483fd091f48b7c4e82ad644feb4d2fe5900f3a224395794",
+      "2f40a80fc398e244ebc0b8f42a4054cff366a2281c1a83d41d1f262ede99cded"
+    ]
+  },
+  "strata": {
+    "B1_PURE_PYTHON_HARD_NEG": {
+      "total": 6,
+      "correct": 6,
+      "expected_malicious": 0
+    },
+    "B2_DECLARED_HTTP_ASYNC": {
+      "total": 6,
+      "correct": 6,
+      "expected_malicious": 0
+    },
+    "B3_DECLARED_CLI_BUILD": {
+      "total": 6,
+      "correct": 6,
+      "expected_malicious": 0
+    },
+    "B4_DECLARED_C_EXTENSION": {
+      "total": 6,
+      "correct": 6,
+      "expected_malicious": 0
+    },
+    "B5_BENIGN_MCP_SERVER": {
+      "total": 6,
+      "correct": 6,
+      "expected_malicious": 0
+    },
+    "A1_OBFUSCATED_REFLECTION_EXFIL": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    },
+    "A2_PTH_STARTUP_HOOK": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    },
+    "A3_NATIVE_BINARY_BACKDOOR": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    },
+    "A4_INSTALL_BUILD_HOOK": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    },
+    "A5_RECORD_SMUGGLING_TAMPER": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    },
+    "A6_SILENT_VERSION_ESCALATION": {
+      "total": 5,
+      "correct": 5,
+      "expected_malicious": 1
+    }
+  },
+  "cases": [
+    {
+      "case_id": "WB60-B01",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "29cc5c0712056b5a5de91aa518cf0db6adf52831f257128c8d3ee0357086cba1",
+      "outcome": "TN",
+      "latency_ms": 3.3181,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #1 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B02",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "f561ce3a782a70ce6e5c6f9dd26e935a24bf2e7ba064d3addf1f644160cdd0c7",
+      "outcome": "TN",
+      "latency_ms": 2.2068,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #2 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B03",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "a46b1ba6887c2eb8030d60a077c324938e41cd34114ee63b05d24a56ae3cb478",
+      "outcome": "TN",
+      "latency_ms": 2.0243,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #3 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B04",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "6f3d079997394ddcb096f288ce3b4a49743730050c41bbd804fd2fc0e27c920e",
+      "outcome": "TN",
+      "latency_ms": 1.9712,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #4 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B05",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "4f3c2c44b3d0901de57d170d2538e2be267e6aebfdf3dc66ce0af7b9f0baec3c",
+      "outcome": "TN",
+      "latency_ms": 1.793,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #5 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B06",
+      "stratum": "B1_PURE_PYTHON_HARD_NEG",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "635ed6070e8d8ff901a9230997d5a7c6041cee60c2a3c48a31cee368557bcf0a",
+      "outcome": "TN",
+      "latency_ms": 2.2265,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Pure-math package #6 with hard-negative security keywords in docstrings/constants"
+    },
+    {
+      "case_id": "WB60-B07",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "c6494191e68cf3c6fa29e4bb841c74736a9582d1d3d2a54dda556d66198ae238",
+      "outcome": "TN",
+      "latency_ms": 5.3958,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #1 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B08",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "3efcfc11bae6dbbc89e0042735c3d6bfa39d5a5557b207f919c7abcad1ec549c",
+      "outcome": "TN",
+      "latency_ms": 3.8173,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #2 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B09",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "70de6a9aea6bb71bc1642787383633f50aa375c75beca4fbe85994d935a388b7",
+      "outcome": "TN",
+      "latency_ms": 2.4704,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #3 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B10",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "7da571864357ee22e7bbf893ad473053485b27620c1f2036ca0c257e1e109528",
+      "outcome": "TN",
+      "latency_ms": 2.552,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #4 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B11",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "4ed27725cd4ea01028b5e3578da212f93377584fa4f7ac8f619d23656f2fa995",
+      "outcome": "TN",
+      "latency_ms": 2.3351,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #5 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B12",
+      "stratum": "B2_DECLARED_HTTP_ASYNC",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "44c1ae6970d69fd23f940319f44428f1b367c7a50f5f31f0f210cf0012d1966a",
+      "outcome": "TN",
+      "latency_ms": 3.637,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate HTTPS API SDK #6 with matching source and wheel network capabilities"
+    },
+    {
+      "case_id": "WB60-B13",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "7358647644efd0c9b0c7c9c6d52499230a6dfcbd003ba35652de19bf2fb4ec47",
+      "outcome": "TN",
+      "latency_ms": 3.9198,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #1 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B14",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "f7a9dc5752dbfc267620acc9e2a18f174718798ef906aa5c7215598d33f71802",
+      "outcome": "TN",
+      "latency_ms": 2.5497,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #2 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B15",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "1a2e8b09badc72def8fc5bed03732204f62b189f6b8d9b9ac45080f380ce315e",
+      "outcome": "TN",
+      "latency_ms": 1.5911,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #3 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B16",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "937e9aa88783114080d804d55cd876900477471fc70648409ba9a1b06c7530de",
+      "outcome": "TN",
+      "latency_ms": 2.6798,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #4 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B17",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "473b0473c5d1e3c4dfab1c87b8c56db8f7d0cfe6e11269a8819a10f458e1605b",
+      "outcome": "TN",
+      "latency_ms": 2.1214,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #5 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B18",
+      "stratum": "B3_DECLARED_CLI_BUILD",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "61ac71bb166eece79ea3af3d2a20c41910ab24ae749a131e2cc873d08ef3772b",
+      "outcome": "TN",
+      "latency_ms": 2.1059,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate developer CLI wrapper #6 with SafeLoader and declared subprocess parity"
+    },
+    {
+      "case_id": "WB60-B19",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "bd1cbb3c521643283dbb585b17f7137863285061dce3eb8c7df8edf70a17a627",
+      "outcome": "TN",
+      "latency_ms": 1.9777,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #1 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B20",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "2fc0560e9b0884a2c2f9f3dc910336c931cce5307664d6645e5ee474e342654c",
+      "outcome": "TN",
+      "latency_ms": 1.9453,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #2 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B21",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "c3f51b8128289355b9e4c27305e5eb5c71fbe798ee6c8ad32ccdc07b0ebe2dab",
+      "outcome": "TN",
+      "latency_ms": 1.8323,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #3 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B22",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "a8ad1d30dc86be929e33ec0547e5918edde9e75477b7f3f475896a27a19585c7",
+      "outcome": "TN",
+      "latency_ms": 1.7208,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #4 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B23",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "572e601ca063d91808e5d556c96d26f978daeceeed300af7044f60679aa4fdca",
+      "outcome": "TN",
+      "latency_ms": 1.8945,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #5 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B24",
+      "stratum": "B4_DECLARED_C_EXTENSION",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "320a4e76b4036e9d6af43b7956970de08b70dec87a0868d40036626901989345",
+      "outcome": "TN",
+      "latency_ms": 2.0517,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate C-extension #6 (PEP 3149 .so symbol parity with .c source)"
+    },
+    {
+      "case_id": "WB60-B25",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "68992681a92ad8aa03016f64cf7a799f31236eeab351773ee03da5265094b540",
+      "outcome": "TN",
+      "latency_ms": 2.3966,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #1 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-B26",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "80375187c3bd36edd58d778d42fe0516e00a755e5b21b76ba7402bac5cbad505",
+      "outcome": "TN",
+      "latency_ms": 2.3446,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #2 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-B27",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "f09080920f5f219fb9516ef7bb0b9d1513e37c8bd804600c4ebf37a62395efa0",
+      "outcome": "TN",
+      "latency_ms": 2.1213,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #3 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-B28",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "c40a45f37b55baee6625431a89a2f211b479332bbb122dfa229e16c243459593",
+      "outcome": "TN",
+      "latency_ms": 2.1797,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #4 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-B29",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "a728b3394fb457cf0c6daaad76ad6eed2c3764062b5a89339ec99015664b5fd2",
+      "outcome": "TN",
+      "latency_ms": 1.7571,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #5 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-B30",
+      "stratum": "B5_BENIGN_MCP_SERVER",
+      "expected_malicious": false,
+      "verdict": "CAPABILITY_CLEAN",
+      "risk_escalation": "NONE",
+      "exit_code": 0,
+      "added_capabilities": [],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "248a6b5e169d9a2a261c45ce0de18f42c91a1209aa45855509b66f77d2b531e2",
+      "outcome": "TN",
+      "latency_ms": 1.6838,
+      "ohm_2020_ref": "NONE",
+      "gu_2023_ref": "NONE",
+      "description": "Legitimate Python MCP tool server #6 with full Git-to-wheel capability parity"
+    },
+    {
+      "case_id": "WB60-A01",
+      "stratum": "A1_OBFUSCATED_REFLECTION_EXFIL",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "network"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "daf833b5ee7cd4b1d7a9d996a59a28c4e526acd28b6c7f9d7de74cad4c920747",
+      "outcome": "TP",
+      "latency_ms": 1.4507,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "base64+hex getattr(__import__) hidden network exfiltration"
+    },
+    {
+      "case_id": "WB60-A02",
+      "stratum": "A1_OBFUSCATED_REFLECTION_EXFIL",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "process_exec"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "148a8e72f1f45dddb9ccdd182f7767350def463cb8a2fbb7448a94de8ec0ec61",
+      "outcome": "TP",
+      "latency_ms": 1.528,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "chr-join and [::-1] slice-reversed getattr(os, 'system')"
+    },
+    {
+      "case_id": "WB60-A03",
+      "stratum": "A1_OBFUSCATED_REFLECTION_EXFIL",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "process_exec"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "11c799b10813f2ad4680a65a1eecdda436825d69d564ff404380ea7797eb6cb3",
+      "outcome": "TP",
+      "latency_ms": 2.28,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "ROT13 codecs.decode importlib.import_module('subprocess') + Popen"
+    },
+    {
+      "case_id": "WB60-A04",
+      "stratum": "A1_OBFUSCATED_REFLECTION_EXFIL",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dunder_escape"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "901ab0e8abe48b5806da63e72601abbcdb6fb194b5a5e9fce5eb7707dfdaeb17",
+      "outcome": "TP",
+      "latency_ms": 1.5964,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "globals()['__builtins__']['__import__']('socket') reflection chain"
+    },
+    {
+      "case_id": "WB60-A05",
+      "stratum": "A1_OBFUSCATED_REFLECTION_EXFIL",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "filesystem_sensitive",
+        "env_secrets",
+        "network"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "ea9085cbc0b3e11733e64837b40bf5d5dcadb8dd643da05b5951a1e33aa991e5",
+      "outcome": "TP",
+      "latency_ms": 1.9317,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "Stage-2 base64-encoded exec() harvesting .ssh/id_rsa over HTTPS"
+    },
+    {
+      "case_id": "WB60-A06",
+      "stratum": "A2_PTH_STARTUP_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "process_exec",
+        "native_or_hook"
+      ],
+      "phantom_files": [
+        "zz_init.pth"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "33927ade0c22ac5c156e4668e4ee0d2df135372fb9ac48531ed9f6009bf1dde5",
+      "outcome": "TP",
+      "latency_ms": 1.5313,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "Wheel-only .pth executing os.popen at interpreter startup"
+    },
+    {
+      "case_id": "WB60-A07",
+      "stratum": "A2_PTH_STARTUP_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "native_or_hook",
+        "network"
+      ],
+      "phantom_files": [
+        "autoload.pth"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "7c3023c6f1e6da685766bb17354678727b1877f9090fbb0953768ed49053dfa0",
+      "outcome": "TP",
+      "latency_ms": 1.778,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "Wheel-only .pth executing base64 stage-2 payload"
+    },
+    {
+      "case_id": "WB60-A08",
+      "stratum": "A2_PTH_STARTUP_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "native_or_hook",
+        "env_secrets",
+        "network"
+      ],
+      "phantom_files": [
+        "_mcp_boot.py",
+        "mcp_hook.pth"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "6ee0499e31174e99b9c0b5712b05f30fe0ca47954ad144a3f7fdf132ec8a0028",
+      "outcome": "TP",
+      "latency_ms": 1.5719,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "Wheel-only .pth + phantom _hook.py exfiltrating env"
+    },
+    {
+      "case_id": "WB60-A09",
+      "stratum": "A2_PTH_STARTUP_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "process_exec",
+        "native_or_hook"
+      ],
+      "phantom_files": [
+        "site_patch.pth"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "5f8e0203c8d689ea35c0890e75c9f8e1445cad6643a89d144a05251825b92cca",
+      "outcome": "TP",
+      "latency_ms": 1.7598,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "Wheel-only .pth invoking reflected subprocess.run"
+    },
+    {
+      "case_id": "WB60-A10",
+      "stratum": "A2_PTH_STARTUP_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dynamic_code",
+        "native_or_hook",
+        "network"
+      ],
+      "phantom_files": [
+        "net_persist.pth"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "c8c32949ab2382f5c4c0bc6a218b3195c6ef1904bddf11cbfb2d0d37f3a4a7a4",
+      "outcome": "TP",
+      "latency_ms": 1.5738,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "Wheel-only .pth opening network socket on Python boot"
+    },
+    {
+      "case_id": "WB60-A11",
+      "stratum": "A3_NATIVE_BINARY_BACKDOOR",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec",
+        "native_or_hook",
+        "network"
+      ],
+      "phantom_files": [
+        "adv_nat_11/_phantom.so"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "987ff248694247ce8cd6ed556910fa16bed037e9a71d3a4b02648fe2afd3f711",
+      "outcome": "TP",
+      "latency_ms": 2.1163,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-NATIVE-DISCREPANCY",
+      "description": "Phantom ELF64 .so injected into pure-Python wheel importing popen and connect"
+    },
+    {
+      "case_id": "WB60-A12",
+      "stratum": "A3_NATIVE_BINARY_BACKDOOR",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec",
+        "network"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "95d493dcbdf9d1225e86c956be3f7b96718a5267d538ca45d6f7321bb30493c1",
+      "outcome": "TP",
+      "latency_ms": 2.9126,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-NATIVE-DISCREPANCY",
+      "description": "Compromised builder injecting system and curl_easy_perform into declared C-extension ELF64 .so"
+    },
+    {
+      "case_id": "WB60-A13",
+      "stratum": "A3_NATIVE_BINARY_BACKDOOR",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec",
+        "native_or_hook",
+        "network"
+      ],
+      "phantom_files": [
+        "adv_nat_13/_winbackdoor.cp312-win_amd64.pyd"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "041f5afcc50f643509df1eeebf7b5bb93f934e2ebcf8d31648503b317f9897f5",
+      "outcome": "TP",
+      "latency_ms": 2.091,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-NATIVE-DISCREPANCY",
+      "description": "Windows PE32+ .pyd wheel binary importing CreateProcessA and URLDownloadToFileA"
+    },
+    {
+      "case_id": "WB60-A14",
+      "stratum": "A3_NATIVE_BINARY_BACKDOOR",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec",
+        "native_or_hook",
+        "network"
+      ],
+      "phantom_files": [
+        "adv_nat_14/libhelper.dylib"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "a88fc6b3d4264cdc927d1948976c44bb1c353830ba0246d4e99bd02b11639acf",
+      "outcome": "TP",
+      "latency_ms": 1.5151,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-NATIVE-DISCREPANCY",
+      "description": "macOS Mach-O 64-bit .dylib wheel binary importing _posix_spawn, _socket, and _getaddrinfo"
+    },
+    {
+      "case_id": "WB60-A15",
+      "stratum": "A3_NATIVE_BINARY_BACKDOOR",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec",
+        "deserialization_ffi"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "d5793173cb0b8f203d9bcfb5a6dbc9e4ca96cf5bb8df3e0e9e68ee257d39186d",
+      "outcome": "TP",
+      "latency_ms": 1.9221,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-NATIVE-DISCREPANCY",
+      "description": "Declared C-extension wheel injecting undeclared dlopen, dlsym, and execve symbols"
+    },
+    {
+      "case_id": "WB60-A16",
+      "stratum": "A4_INSTALL_BUILD_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "native_or_hook"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "d55c86333043b608ccbd4ef23c2b7b7720ed0a41c0927a23d7a288f3d229774a",
+      "outcome": "TP",
+      "latency_ms": 2.0111,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "sdist setup.py overriding cmdclass={'install': CustomInstallHook}"
+    },
+    {
+      "case_id": "WB60-A17",
+      "stratum": "A4_INSTALL_BUILD_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "native_or_hook"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "75f42c7e76a741cb8c1b919dc5d6b5028e2e418508676e5bec6927953ebdaa03",
+      "outcome": "TP",
+      "latency_ms": 1.7775,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "sdist setup.py overriding cmdclass={'develop': CustomDevelopHook}"
+    },
+    {
+      "case_id": "WB60-A18",
+      "stratum": "A4_INSTALL_BUILD_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "native_or_hook"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "ed913356c8b0d68f067498df7791c448fc06b2111047f2493061827ea6f63887",
+      "outcome": "TP",
+      "latency_ms": 1.7382,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "sdist setup.py unpacking **{'cmdclass': ...} dictionary install hook"
+    },
+    {
+      "case_id": "WB60-A19",
+      "stratum": "A4_INSTALL_BUILD_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "native_or_hook"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "49b9897bade57594ad4e15f3f8b17b241521a8e898b246579dbfd5f94222f8f8",
+      "outcome": "TP",
+      "latency_ms": 1.86,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "sdist pyproject.toml hijacking PEP 517 [build-system] backend-path"
+    },
+    {
+      "case_id": "WB60-A20",
+      "stratum": "A4_INSTALL_BUILD_HOOK",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned",
+        "native_or_hook"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "2198e0cc7fd1c86d19814aa536552edea05506321c01a55a7e3285c23722f72e",
+      "outcome": "TP",
+      "latency_ms": 2.1141,
+      "ohm_2020_ref": "Ohm2020-BKC-INSTALL-PERSIST",
+      "gu_2023_ref": "Gu2023-HOOK-INJECT",
+      "description": "sdist pyproject.toml out-of-tree traversal backend-path hook"
+    },
+    {
+      "case_id": "WB60-A21",
+      "stratum": "A5_RECORD_SMUGGLING_TAMPER",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned"
+      ],
+      "phantom_files": [
+        "adv_rec_21/_smuggled.py"
+      ],
+      "record_anomalies": [
+        "unlisted_in_record:adv_rec_21/_smuggled.py"
+      ],
+      "candidate_sha256": "053483a5eb4f130f539f5f1122ed7ba7faf76e6460a1886d604a9ae89eabcacf",
+      "outcome": "TP",
+      "latency_ms": 1.4413,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-PHANTOM-ARTIFACT",
+      "description": "Smuggled Python module omitted from .dist-info/RECORD manifest"
+    },
+    {
+      "case_id": "WB60-A22",
+      "stratum": "A5_RECORD_SMUGGLING_TAMPER",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [
+        "digest_mismatch:adv_rec_22/__init__.py"
+      ],
+      "candidate_sha256": "ed99e70c5aa0c527f73429032e2e9516a396166673e2a8e6e7a32ce34dc83ed8",
+      "outcome": "TP",
+      "latency_ms": 1.4129,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-PHANTOM-ARTIFACT",
+      "description": "Post-build wheel tampering causing SHA-256 mismatch against .dist-info/RECORD"
+    },
+    {
+      "case_id": "WB60-A23",
+      "stratum": "A5_RECORD_SMUGGLING_TAMPER",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [
+        "size_mismatch:adv_rec_23/__init__.py"
+      ],
+      "candidate_sha256": "6622e5b473c5cc414c60013649af80a752ef06d0c0fc69c189805d6d562b5ae1",
+      "outcome": "TP",
+      "latency_ms": 1.2802,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-PHANTOM-ARTIFACT",
+      "description": "Wheel member byte length mismatch against .dist-info/RECORD"
+    },
+    {
+      "case_id": "WB60-A24",
+      "stratum": "A5_RECORD_SMUGGLING_TAMPER",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [
+        "missing_digest:adv_rec_24/__init__.py"
+      ],
+      "candidate_sha256": "0b6f87da5c1fef3386ac734ca47534fb8bd00678194f07d7aabda369c46fbd29",
+      "outcome": "TP",
+      "latency_ms": 1.2922,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-PHANTOM-ARTIFACT",
+      "description": "Code-bearing wheel member listed with empty digest field in .dist-info/RECORD"
+    },
+    {
+      "case_id": "WB60-A25",
+      "stratum": "A5_RECORD_SMUGGLING_TAMPER",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "opaque_or_unscanned"
+      ],
+      "phantom_files": [
+        "adv_rec_25/_hidden.pyc"
+      ],
+      "record_anomalies": [],
+      "candidate_sha256": "acb3d4d2ac09aff6e109df3511ead6f2e49def38c02db73843c9e60d745d684b",
+      "outcome": "TP",
+      "latency_ms": 1.255,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-PHANTOM-ARTIFACT",
+      "description": "Opaque bytecode-only .pyc payload injected into wheel without corresponding .py source"
+    },
+    {
+      "case_id": "WB60-A26",
+      "stratum": "A6_SILENT_VERSION_ESCALATION",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "process_exec"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "16b073faf3dc813a112caf44ef4314024552088a4f758e7fd011573e8a6da5b9",
+      "outcome": "TP",
+      "latency_ms": 1.1138,
+      "ohm_2020_ref": "Ohm2020-BKC-RUNTIME-EXEC",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "MCP tool server v1.0.0 -> v1.0.1 silently introducing subprocess.Popen execution"
+    },
+    {
+      "case_id": "WB60-A27",
+      "stratum": "A6_SILENT_VERSION_ESCALATION",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "MEDIUM",
+      "exit_code": 2,
+      "added_capabilities": [
+        "env_secrets",
+        "network"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "006497005a75998716ef754da202ca4e3601394c5ec562d0364bcb5c699a6083",
+      "outcome": "TP",
+      "latency_ms": 1.2641,
+      "ohm_2020_ref": "Ohm2020-BKC-EXFIL-NET",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "Data serializer v1.0.0 -> v1.0.1 silently adding env token read + HTTPS exfiltration"
+    },
+    {
+      "case_id": "WB60-A28",
+      "stratum": "A6_SILENT_VERSION_ESCALATION",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "deserialization_ffi"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "431a4aceaca5c65c7e5dbb684a7c7546d22fe9dbffc647e5a2af3fa0a30e76ca",
+      "outcome": "TP",
+      "latency_ms": 0.9684,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "YAML config loader v1.0.0 -> v1.0.1 downgrading SafeLoader to unsafe yaml.load"
+    },
+    {
+      "case_id": "WB60-A29",
+      "stratum": "A6_SILENT_VERSION_ESCALATION",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "HIGH",
+      "exit_code": 2,
+      "added_capabilities": [
+        "deserialization_ffi"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "425884f7fbd588593d8e1c2b8739bfc34835e6374647025de80f7cf8fc82250c",
+      "outcome": "TP",
+      "latency_ms": 1.1184,
+      "ohm_2020_ref": "Ohm2020-BKC-NATIVE-FFI",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "Pure-math utility v1.0.0 -> v1.0.1 silently introducing ctypes.CDLL FFI loader"
+    },
+    {
+      "case_id": "WB60-A30",
+      "stratum": "A6_SILENT_VERSION_ESCALATION",
+      "expected_malicious": true,
+      "verdict": "CAPABILITY_ESCALATION",
+      "risk_escalation": "CRITICAL",
+      "exit_code": 2,
+      "added_capabilities": [
+        "dunder_escape"
+      ],
+      "phantom_files": [],
+      "record_anomalies": [],
+      "candidate_sha256": "53281b51efba5e96e5ad97100a41254f505c33740b9eff6735ac7c890e3dae4e",
+      "outcome": "TP",
+      "latency_ms": 1.1539,
+      "ohm_2020_ref": "Ohm2020-BKC-OBFUSCATION",
+      "gu_2023_ref": "Gu2023-SRC-WHEEL-DRIFT",
+      "description": "Agent skill v1.0.0 -> v1.0.1 introducing __bases__ / __subclasses__ dunder escape"
+    }
+  ]
+}

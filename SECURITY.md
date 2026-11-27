@@ -1,16 +1,20 @@
 # Security Policy
 
-## Scope and Security Boundaries
-WheelCap statically analyzes untrusted Python source files, `.whl` ZIP archives, and `.tar.gz` sdists without importing or executing target code. Hardened fail-closed boundaries (verified in v0.1.1 after independent security audit):
+## Scope and Fail-Closed Security Boundaries (WheelCap v2.0.0)
 
-- **Archive path & link safety:** Path-traversal (`..` / absolute paths) rejection; ZIP and TAR symlinks/hardlinks flagged fail-closed (`opaque_or_unscanned`, severity 4), with `.py` sdist link targets also resolved and scanned.
-- **Resource & bomb guards:** Streaming TAR reader (`mode="r|"`) with bounded gzip decompression (`32 MiB + 4 MiB`), `4,000` total member cap (including directories/links), `4,096`-byte member path/PAX cap, and `2 MiB` single-file AST cap with streaming SHA-256 hashing + fail-closed findings on oversized code-bearing members.
-- **Encoding & non-`.py` executables:** Raw bytes passed directly to `ast.parse(bytes)` (PEP 263 encoding cookies & UTF-8 BOM honored); unparseable `.py`, `.pyc`/`.pyo` bytecode, nested archives, and extensionless `.data/scripts/*` / Python-shebang scripts are scanned or flagged fail-closed.
-- **Parser & HTTP hardening:** Iterative attribute-chain resolution + `RecursionError` fail-closed handling; `128 KiB` HTTP body cap; FIFO/device non-regular file rejection (`S_ISREG`) in directory scans; zero third-party runtime dependencies.
+WheelCap statically analyzes untrusted Python source trees, `.whl` ZIP distributions, `.tar.gz` sdists, and compiled native extensions without ever importing, loading, or executing target code. All archive, binary, and AST parsers enforce strict resource caps and fail-closed rejection:
+
+- **Archive traversal, link, and decompression safety:** Rejects `..` and absolute archive paths; flags ZIP and TAR symlinks/hardlinks fail-closed (`opaque_or_unscanned`, severity 4) while also scanning `.py` sdist link targets; enforces streaming TAR decompression (`mode="r|"`, `32 MiB` cap), `4,000` member cap, `4,096`-byte path/PAX header cap, and `2 MiB` single-file AST cap with streaming SHA-256 hashing.
+- **Bounded static de-obfuscation (zero `eval`):** Resolves up to `12` nested layers of string concatenation, `"".join(...)`, `chr(...)` bit-ops, `bytes.fromhex(...)`, `base64` family decodes, `[::-1]` slice reversals, `codecs.decode(..., "rot_13")`, and single-assignment string bindings inside `getattr`, `__import__`, `importlib.import_module`, `globals()`, and `builtins` lookups (`4,096`-char string output cap, `256`-element join cap).
+- **Bounds-checked native binary triage:** Pure-stdlib `struct` parsers inspect ELF32/64 (`.so`), PE32/PE32+ (`.pyd`/`.dll`), and Mach-O 32/64/Fat (`.dylib`) symbol and string tables with explicit bounds checks (`<= 1,024` sections, `<= 16,384` symbols), never invoking external disassemblers and safely handling truncated or malformed binaries.
+- **PEP 427 `.dist-info/RECORD` & hook enforcement:** Detects `setup.py` `cmdclass` hooks, `pyproject.toml` `[build-system] backend-path` hijacks, executable `.pth` startup lines, phantom `.py`/`.pyc`/`.so`/`.pth` wheel files, unlisted wheel archive members, and SHA-256/byte-size mismatches against `.dist-info/RECORD`.
+- **Parser & HTTP API hardening:** Raw bytes passed to `ast.parse(bytes)` (PEP 263 encodings honored), `RecursionError` fail-closed handling, `128 KiB` HTTP request limit, and `S_ISREG` FIFO/device skip in directory scans.
 
 ## Known Static Analysis Boundaries
-- **Dynamic reflection / string construction:** Static AST analysis cannot evaluate arbitrary runtime-constructed strings (for example, `getattr(os, "sys" + "tem")("id")`) without executing code.
-- **Receipt authentication:** Offline RFC 6962 receipts (`authentication: "unauthenticated_integrity_checksum_only"`) bind file hashes, findings, and `artifact_sha256` for deterministic integrity checking only; they are not cryptographic authorship signatures. Pair receipts with DSSE/Sigstore signing for signed provenance.
+
+- **Arbitrary runtime computation / encryption:** While WheelCap v2.0.0 resolves bounded constant-folding obfuscation up to depth `12`, payloads encrypted with external runtime keys (e.g., environment-derived AES keys or network-fetched stage-2 code) cannot be decrypted statically; however, the underlying decryption/network/exec primitives (`exec`, `compile`, `socket`, `ctypes`) remain visible and flagged.
+- **Receipt & provenance authentication:** Offline RFC 6962 receipts (`authentication: "unauthenticated_integrity_checksum_only"`) provide deterministic Merkle integrity proofs, while `wrap_dsse_envelope` supports HMAC-SHA256 DSSEv1 authentication for local/CI pipelines. For public registry non-repudiation, sign emitted SLSA v1.0 / PEP 770 artifacts with Sigstore (`cosign` / `sigstore-python`).
 
 ## Reporting a Vulnerability
-Please open a GitHub Security Advisory or private report on `https://github.com/alpalbayrak91-boop/wheelcap/security` with a minimal reproduction payload (no real secrets or live credentials). Target initial triage is within 72 hours.
+
+Please open a private GitHub Security Advisory at `https://github.com/alpalbayrak91-boop/wheelcap/security` with a minimal synthetic reproduction fixture (never include live credentials or active malware). Target initial triage is within 72 hours.

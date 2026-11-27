@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use WheelCap in software supply-chain security research, CI/CD verification pipelines, or AI agent tool auditing, please cite it below."
+title: "WheelCap v2.0.0: Multi-Layered Source-to-Wheel Differential Capability Gate, Constant-Folding Reflection Analysis, and Formally Verified Attestations for Python Supply Chains"
+type: software
+authors:
+  - family-names: "Albayrak"
+    given-names: "Alp"
+    orcid: "https://orcid.org/0009-0008-9737-4477"
+license: "MIT"
+repository-code: "https://github.com/alpalbayrak91-boop/wheelcap"
+url: "https://alpalbayrak91-boop.github.io/wheelcap/"
+version: "2.0.0"
+date-released: "2026-11-27"
+keywords:
+  - "software supply chain security"
+  - "Python wheel verification"
+  - "static capability analysis"
+  - "PEP 770"
+  - "CycloneDX 1.6"
+  - "SLSA v1.0"
+  - "SARIF 2.1.0"
+  - "RFC 6962"
+  - "Lean 4 formal verification"
+  - "Model Context Protocol security"
+references:
+  - type: conference-paper
+    title: "Backstabber's Knife Collection: A Review of Open Source Software Supply Chain Attacks"
+    authors:
+      - family-names: "Ohm"
+        given-names: "Marc"
+      - family-names: "Plate"
+        given-names: "Henrik"
+      - family-names: "Sykosch"
+        given-names: "Arnold"
+      - family-names: "Meier"
+        given-names: "Michael"
+    year: 2020
+    doi: "10.1007/978-3-030-52683-2_2"
+  - type: conference-paper
+    title: "Investigating Package Related Security Threats in Software Registries"
+    authors:
+      - family-names: "Gu"
+        given-names: "Yacong"
+    year: 2023
+    doi: "10.1109/SP46215.2023.10179332"

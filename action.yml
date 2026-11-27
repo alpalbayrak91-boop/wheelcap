@@ -1,0 +1,27 @@
+name: "WheelCap Supply-Chain Capability Gate"
+description: "Zero-dependency source-to-wheel differential capability auditor, PEP 770 CycloneDX 1.6, SARIF 2.1.0, SLSA v1.0, and RFC 6962 verifier."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  baseline:
+    description: "Baseline Git source directory, sdist, or previous wheel"
+    required: true
+  candidate:
+    description: "Candidate .whl or .tar.gz artifact to verify"
+    required: true
+  sarif_out:
+    description: "Optional path to write SARIF 2.1.0 report"
+    required: false
+    default: "wheelcap.sarif.json"
+  strict_record:
+    description: "Require populated PEP 427 .dist-info/RECORD in wheel artifacts (true/false)"
+    required: false
+    default: "true"
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  entrypoint: "python3"
+  args:
+    - "-m"
+    - "wheelcap.action_runner"

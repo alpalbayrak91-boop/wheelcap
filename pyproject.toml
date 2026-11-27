@@ -4,22 +4,41 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wheelcap"
-version = "0.2.0"
-description = "Zero-dependency Python wheel capability extractor, version/source-to-wheel diff engine, PEP 770 CycloneDX metadata serializer, and offline RFC 6962 receipt verifier"
+version = "2.0.0"
+description = "Zero-dependency source-to-wheel differential capability gate, constant-folding reflection resolver, ELF/PE/Mach-O binary symbol scanner, PEP 770 CycloneDX 1.6 & SLSA v1.0 emitter, and RFC 6962 Merkle receipt verifier"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Alp Albayrak" }]
-keywords = ["security", "sbom", "pep770", "cyclonedx", "sarif", "supply-chain", "pypi", "wheel", "merkle"]
+keywords = [
+  "security",
+  "supply-chain",
+  "pypi",
+  "wheel",
+  "sbom",
+  "pep770",
+  "cyclonedx",
+  "sarif",
+  "slsa",
+  "in-toto",
+  "merkle",
+  "rfc6962",
+  "lean4",
+  "formal-verification",
+  "mcp",
+]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Security",
+  "Topic :: Software Development :: Build Tools",
   "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = []
@@ -30,6 +49,7 @@ wheelcap = "wheelcap.cli:main"
 [project.urls]
 Homepage = "https://alpalbayrak91-boop.github.io/wheelcap/"
 Repository = "https://github.com/alpalbayrak91-boop/wheelcap"
+Issues = "https://github.com/alpalbayrak91-boop/wheelcap/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
