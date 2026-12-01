@@ -1,0 +1,91 @@
+{
+  "version": "v1.0.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Alp Albayrak",
+    "email": "alpalbayrak91@gmail.com",
+    "phone": "",
+    "description": "Independent open-source software security and formal verification engineer maintaining WheelCap and ProofGate.",
+    "webpageUrl": {
+      "url": "https://github.com/alpalbayrak91-boop",
+      "wellKnown": ""
+    }
+  },
+  "projects": [
+    {
+      "guid": "wheelcap",
+      "name": "WheelCap",
+      "description": "Zero-dependency Python source-to-wheel differential capability gate (v2.0.0) with constant-folding reflection resolution, cross-platform ELF/PE/Mach-O native binary symbol scanning, PEP 770 CycloneDX 1.6 and SLSA v1.0 attestation emission, RFC 6962 Merkle receipt verification, and a 29-theorem Lean 4.36.0 soundness kernel.",
+      "webpageUrl": {
+        "url": "https://github.com/alpalbayrak91-boop/wheelcap",
+        "wellKnown": ""
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/alpalbayrak91-boop/wheelcap",
+        "wellKnown": ""
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "security",
+        "supply-chain",
+        "python",
+        "packaging",
+        "sbom",
+        "static-analysis",
+        "formal-verification",
+        "developer-tools"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "direct-bank-usd",
+        "type": "bank",
+        "address": "Contact alpalbayrak91@gmail.com for USD SWIFT/wire details",
+        "description": "Direct USD bank transfer in maintainer name."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "wheelcap-core-10k",
+        "status": "active",
+        "name": "WheelCap Supply-Chain Gate Annual Maintenance",
+        "description": "Annual maintenance of the zero-dependency Python 3.10+ AST capability extractor, PEP 770 CycloneDX 1.6 and SLSA v1.0 conformance, and Top-PyPI capability corpus updates.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "direct-bank-usd"
+        ]
+      },
+      {
+        "guid": "wheelcap-formal-25k",
+        "status": "active",
+        "name": "WheelCap Binary Scanner and Formal Kernel Roadmap",
+        "description": "Annual expansion of cross-platform ELF/PE/Mach-O native symbol analysis, adversarial wheel corpus benchmarks, and Lean 4 zero-axiom soundness proofs.",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "direct-bank-usd"
+        ]
+      },
+      {
+        "guid": "community-support-usd",
+        "status": "active",
+        "name": "Open Community Support",
+        "description": "One-time USD support toward public supply-chain dataset refreshes and continuous integration.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "direct-bank-usd"
+        ]
+      }
+    ]
+  }
+}
