@@ -512,4 +512,98 @@ theorem slsa_v1_provenance_fail_closed (att : SlsaAttestation)
 #print axioms rfc6962_merkle_tree_soundness
 #print axioms slsa_v1_provenance_fail_closed
 
+
+/- ==========================================================================
+   Theorems 21-25: RFC 9110 ETag 304 Conditional Caching & Byte-Quota Guard
+   ========================================================================== -/
+
+def etagStrongAdmissible (isQuoted isWeak : Bool) : Bool :=
+  isQuoted && (!isWeak)
+
+-- Theorem 21: Weak ETags (RFC 9110 Section 8.8.1) fail closed for wheel binary caching
+theorem t21_weak_etag_fails_closed (isQuoted : Bool) :
+    etagStrongAdmissible isQuoted true = false := by
+  cases isQuoted <;> rfl
+
+def byteQuotaStep (budgetBytes spentBytes worstCaseBytes actualBytes : Nat) : Nat :=
+  if spentBytes + worstCaseBytes <= budgetBytes then
+    spentBytes + actualBytes
+  else
+    spentBytes
+
+-- Theorem 22: Worst-case byte reservation guarantees zero quota overage
+theorem t22_byte_quota_zero_overage
+    (budget spent worstCase actual : Nat)
+    (hSpent : spent <= budget)
+    (hActual : actual <= worstCase) :
+    byteQuotaStep budget spent worstCase actual <= budget := by
+  unfold byteQuotaStep
+  by_cases h : spent + worstCase <= budget
+  · simp [h]
+    omega
+  · simp [h]
+    exact hSpent
+
+-- Theorem 23: RFC 9110 ETag 304 byte savings conservation identity
+theorem t23_etag_304_byte_savings_conservation
+    (hitCount missCount headerBytes304 fullBytes : Nat)
+    (hHeader : headerBytes304 <= fullBytes) :
+    hitCount * headerBytes304 + missCount * fullBytes +
+    hitCount * (fullBytes - headerBytes304) =
+    (hitCount + missCount) * fullBytes := by
+  have hDist : hitCount * headerBytes304 + hitCount * (fullBytes - headerBytes304) =
+               hitCount * fullBytes := by
+    rw [← Nat.mul_add]
+    have hAdd : headerBytes304 + (fullBytes - headerBytes304) = fullBytes := by
+      omega
+    rw [hAdd]
+  have hRight : (hitCount + missCount) * fullBytes =
+                hitCount * fullBytes + missCount * fullBytes := by
+    rw [Nat.add_mul]
+  omega
+
+def wheelcapEtagQuotaGateBps (a b c d e : Int) : Int :=
+  if a < 0 || a > 100 || b < 0 || b > 100 || c < 0 || c > 100 || d < 0 || d > 100 || e < 0 || e > 100 then
+    -29800
+  else if a < 60 || b < 60 || c < 60 || d < 60 || e < 60 then
+    -26800
+  else
+    let ua := a - 60
+    let ub := b - 60
+    let uc := c - 60
+    let ud := d - 60
+    let ue := e - 60
+    6000 + 169 * ua + 171 * ub + 173 * uc + 175 * ud + 177 * ue
+      + 2 * (ua * ub + ub * uc + uc * ud + ud * ue + ue * ua)
+
+def wheelcapEtagCore (ua ub uc ud ue : Int) : Int :=
+  6000 + 169 * ua + 171 * ub + 173 * uc + 175 * ud + 177 * ue
+    + 2 * (ua * ub + ub * uc + uc * ud + ud * ue + ue * ua)
+
+-- Theorem 24: Gate witnesses and separation gap
+theorem t24_wheelcap_etag_quota_gate_witnesses :
+    wheelcapEtagQuotaGateBps 60 60 60 60 60 = 6000 /\
+    wheelcapEtagQuotaGateBps 80 80 80 80 80 = 27300 /\
+    wheelcapEtagQuotaGateBps 99 100 98 99 99 = 54941 /\
+    wheelcapEtagQuotaGateBps 100 100 100 100 100 = 56600 /\
+    wheelcapEtagQuotaGateBps (-1) 80 80 80 80 = -29800 /\
+    wheelcapEtagQuotaGateBps 59 80 80 80 80 = -26800 := by
+  decide
+
+-- Theorem 25: Supermodular cyclic Hessian == 2
+theorem t25_wheelcap_etag_quota_gate_hessian_eq_2 (ua ub uc ud ue : Int) :
+    wheelcapEtagCore (ua + 1) (ub + 1) uc ud ue
+    - wheelcapEtagCore (ua + 1) ub uc ud ue
+    - wheelcapEtagCore ua (ub + 1) uc ud ue
+    + wheelcapEtagCore ua ub uc ud ue = 2 := by
+  unfold wheelcapEtagCore
+  simp only [Int.add_mul, Int.mul_add, Int.one_mul, Int.mul_one]
+  omega
+
+#print axioms t21_weak_etag_fails_closed
+#print axioms t22_byte_quota_zero_overage
+#print axioms t23_etag_304_byte_savings_conservation
+#print axioms t24_wheelcap_etag_quota_gate_witnesses
+#print axioms t25_wheelcap_etag_quota_gate_hessian_eq_2
+
 end WheelCapFormal
