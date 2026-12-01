@@ -16,6 +16,16 @@ from .extractor import (
     scan_wheel_bytes,
 )
 from .native_scanner import detect_binary_format, scan_native_binary_symbols
+from .pep658_740_preflight import (
+    Pep658Descriptor,
+    Pep658QuotaPreflightCoordinator,
+    build_pep740_provenance_url,
+    extract_pep658_descriptor,
+    verify_pep658_metadata_bytes,
+    verify_pep658_wheel_metadata_parity,
+    verify_pep740_provenance_object,
+    wheelcap_pep658_740_gate_bps,
+)
 from .pypi_audit import (
     CURATED_TOP50_PYPI,
     audit_pypi_batch,
@@ -49,6 +59,8 @@ __all__ = [
     "Finding",
     "ScanResult",
     "DiffResult",
+    "Pep658Descriptor",
+    "Pep658QuotaPreflightCoordinator",
     "fold_ast_int",
     "fold_ast_string",
     "detect_binary_format",
@@ -66,6 +78,12 @@ __all__ = [
     "audit_pypi_package",
     "audit_pypi_batch",
     "build_dataset_bundle",
+    "extract_pep658_descriptor",
+    "verify_pep658_metadata_bytes",
+    "verify_pep658_wheel_metadata_parity",
+    "build_pep740_provenance_url",
+    "verify_pep740_provenance_object",
+    "wheelcap_pep658_740_gate_bps",
     "jcs_canonical",
     "rfc6962_merkle_root",
     "rfc6962_inclusion_proof",
