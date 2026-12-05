@@ -707,4 +707,230 @@ theorem t32_wheelcap_pep658_gate_hessian_eq_2 (ua ub uc ud ue : Int) :
 #print axioms t31_wheelcap_pep658_gate_separation
 #print axioms t32_wheelcap_pep658_gate_hessian_eq_2
 
+
+/- ==========================================================================
+   Theorems 33-42: Referee Gate Calibration, Free-API Inventory Sanitizer &
+   External Grant Portal Preflight Soundness
+   SCOPE DISCLOSURE:
+   - Proved here: Universal boolean/integer invariants over pure-Init state
+     structures for (a) shared-workspace receipt persistence, novelty floor,
+     COI=0 external handoff invariance, and gate-scoped topic-key separation;
+     (b) fail-closed clamping of unkeyed/quarantined/overstated API inventory
+     rows and monotone HTTP-429 spillover penalties; and (c) Emergent Ventures
+     and external grant-portal preflight admissibility.
+   - Not proved here: Live third-party HTTP/portal responses, empirical
+     Cohen's kappa ratios (verified via exact Python Fraction arithmetic),
+     or semantic accuracy of LLM text summaries.
+   - Tactics in t33..t42: Constructive universal proofs (`cases`, `simp`,
+     `rfl`, `Nat.ble_eq`, `Nat.div_le_div_right`) with zero incomplete proofs,
+     zero custom axioms, zero Classical.choice, and zero `decide` tactics.
+   ========================================================================== -/
+
+private theorem nat_ble_false_of_lt {a b : Nat} (h : b < a) : Nat.ble a b = false := by
+  cases hble : Nat.ble a b
+  · rfl
+  · have hle : a <= b := Nat.ble_eq.mp hble
+    exact False.elim (Nat.not_le.mpr h hle)
+
+structure CuratorEvalInput where
+  konuSapmasi              : Bool
+  mukerrerMi               : Bool
+  topicKeyCollision        : Bool
+  ownScopeTruncated        : Bool
+  coi0ExternalHandoff      : Bool
+  caveatTriggered          : Bool
+  saltTaslak               : Bool
+  localReceiptRegex        : Bool
+  sharedWorkspacePersisted : Bool
+  primaryArchiveCount      : Nat
+  kanit                    : Nat
+  yenilik                  : Nat
+  kullanilabilirlik        : Nat
+
+def kural5v4dEffectiveReceipt (s : CuratorEvalInput) : Bool :=
+  (!s.caveatTriggered) && (!s.saltTaslak) &&
+  ((s.localReceiptRegex && s.sharedWorkspacePersisted) ||
+   (Nat.ble 2 s.primaryArchiveCount && Nat.ble 7 (s.kanit + s.yenilik + s.kullanilabilirlik)))
+
+def kural5v4dAdmissible (s : CuratorEvalInput) : Bool :=
+  (!s.konuSapmasi) &&
+  (!s.mukerrerMi) &&
+  (!s.topicKeyCollision) &&
+  (!s.ownScopeTruncated) &&
+  kural5v4dEffectiveReceipt s &&
+  Nat.ble 2 s.kanit &&
+  Nat.ble 2 s.yenilik &&
+  Nat.ble 2 s.kullanilabilirlik &&
+  Nat.ble 6 (s.kanit + s.yenilik + s.kullanilabilirlik)
+
+-- Theorem 33: Unpersisted ephemeral worker receipt without >=2 primary archives fails closed
+theorem t33_kural5v4d_ephemeral_unpersisted_receipt_fails_closed (s : CuratorEvalInput)
+    (hNoPersist : s.sharedWorkspacePersisted = false)
+    (hNoArch : s.primaryArchiveCount < 2) :
+    kural5v4dAdmissible s = false := by
+  unfold kural5v4dAdmissible kural5v4dEffectiveReceipt
+  have hBleFalse : Nat.ble 2 s.primaryArchiveCount = false := nat_ble_false_of_lt hNoArch
+  simp [hNoPersist, hBleFalse]
+
+-- Theorem 34: Strict novelty floor (yenilik < 2 unconditionally rejects)
+theorem t34_kural5v4d_novelty_floor_strict (s : CuratorEvalInput)
+    (hLowNov : s.yenilik < 2) :
+    kural5v4dAdmissible s = false := by
+  unfold kural5v4dAdmissible
+  have hBleFalse : Nat.ble 2 s.yenilik = false := nat_ble_false_of_lt hLowNov
+  simp [hBleFalse]
+
+-- Theorem 35: Mandatory COI=0 external handoff flag is invariant when own scope is complete
+theorem t35_kural5v4d_coi0_handoff_invariance (s : CuratorEvalInput) (flag : Bool) :
+    kural5v4dAdmissible { s with coi0ExternalHandoff := flag } = kural5v4dAdmissible s := by
+  rfl
+
+def scopedTopicKey (problemNo gateId : Nat) : Nat × Nat := (problemNo, gateId)
+
+-- Theorem 36: Gate-scoped topic key pair distinguishes gated submissions from bare problem keys
+theorem t36_kural5v4d_scoped_topic_key_prevents_gate_collision (problemNo gateId : Nat)
+    (hGate : 0 < gateId) :
+    scopedTopicKey problemNo gateId ≠ scopedTopicKey problemNo 0 := by
+  unfold scopedTopicKey
+  intro hEq
+  injection hEq with _ hG
+  exact Nat.ne_of_gt hGate hG
+
+-- Theorem 37: Own-scope truncation unconditionally rejects
+theorem t37_kural5v4d_own_truncation_fails_closed (s : CuratorEvalInput)
+    (hTrunc : s.ownScopeTruncated = true) :
+    kural5v4dAdmissible s = false := by
+  unfold kural5v4dAdmissible
+  simp [hTrunc]
+
+structure ApiInventoryState where
+  active                  : Bool
+  hasKey                  : Bool
+  billingQuarantined      : Bool
+  cardRequiredTrial       : Bool
+  endpointHttp402Mismatch : Bool
+  oneTimeStarterPoolOnly  : Bool
+  claimedRpd              : Nat
+  liveObservedRpdCap      : Nat
+
+def apiInventoryRowAdmissible (r : ApiInventoryState) : Bool :=
+  r.active &&
+  r.hasKey &&
+  (!r.billingQuarantined) &&
+  (!r.cardRequiredTrial) &&
+  (!r.endpointHttp402Mismatch) &&
+  (!r.oneTimeStarterPoolOnly) &&
+  Nat.ble r.claimedRpd r.liveObservedRpdCap
+
+def effectiveSanitizedRpd (r : ApiInventoryState) : Nat :=
+  if apiInventoryRowAdmissible r then
+    r.claimedRpd
+  else
+    0
+
+-- Theorem 38: Missing key, billing quarantine, card gate, 402 host mismatch, or starter-only pool fails closed
+theorem t38_api_inventory_phantom_or_quarantined_fails_closed (r : ApiInventoryState)
+    (hBad : r.hasKey = false ∨ r.billingQuarantined = true ∨ r.cardRequiredTrial = true ∨
+            r.endpointHttp402Mismatch = true ∨ r.oneTimeStarterPoolOnly = true) :
+    apiInventoryRowAdmissible r = false ∧ effectiveSanitizedRpd r = 0 := by
+  unfold effectiveSanitizedRpd apiInventoryRowAdmissible
+  rcases hBad with hk | hq | hc | hm | ho
+  · simp [hk]
+  · simp [hq]
+  · simp [hc]
+  · simp [hm]
+  · simp [ho]
+
+-- Theorem 39: Sanitized RPD never exceeds live observed ledger cap
+theorem t39_api_inventory_effective_rpd_bounded_by_live_cap (r : ApiInventoryState) :
+    effectiveSanitizedRpd r <= r.liveObservedRpdCap := by
+  unfold effectiveSanitizedRpd
+  cases hAdm : apiInventoryRowAdmissible r
+  · simp
+  · simp only [↓reduceIte]
+    unfold apiInventoryRowAdmissible at hAdm
+    simp only [Bool.and_eq_true] at hAdm
+    exact Nat.ble_eq.mp hAdm.2
+
+structure EvPortalSubmission where
+  attachmentIsPdf    : Bool
+  aiGeneratedProse   : Bool
+  hasConsensusAnswer : Bool
+  wordCount          : Nat
+  tweetPitchChars    : Nat
+
+def evPortalAdmissible (p : EvPortalSubmission) : Bool :=
+  (!p.attachmentIsPdf) &&
+  (!p.aiGeneratedProse) &&
+  p.hasConsensusAnswer &&
+  Nat.ble 1 p.wordCount &&
+  Nat.ble p.wordCount 1500 &&
+  Nat.ble 1 p.tweetPitchChars &&
+  Nat.ble p.tweetPitchChars 295
+
+-- Theorem 40: Emergent Ventures silent FormAssembly PDF upload, AI prose, or >1500 words fails closed
+theorem t40_emergent_ventures_pdf_or_ai_prose_fails_closed (p : EvPortalSubmission)
+    (hBad : p.attachmentIsPdf = true ∨ p.aiGeneratedProse = true ∨ 1500 < p.wordCount ∨
+            295 < p.tweetPitchChars ∨ p.hasConsensusAnswer = false) :
+    evPortalAdmissible p = false := by
+  unfold evPortalAdmissible
+  rcases hBad with hpdf | hai | hw | ht | hc
+  · simp [hpdf]
+  · simp [hai]
+  · have hBleW : Nat.ble p.wordCount 1500 = false := nat_ble_false_of_lt hw
+    simp [hBleW]
+  · have hBleT : Nat.ble p.tweetPitchChars 295 = false := nat_ble_false_of_lt ht
+    simp [hBleT]
+  · simp [hc]
+
+structure GrantGateState where
+  portalOpen          : Bool
+  geoPaymentEligible  : Bool
+  requiresOrgOrTeam   : Bool
+  hasTeamOrOrgPartner : Bool
+  nowEpoch            : Nat
+  notBeforeEpoch      : Nat
+
+def grantPortalPreflightAdmissible (g : GrantGateState) : Bool :=
+  g.portalOpen &&
+  g.geoPaymentEligible &&
+  (!g.requiresOrgOrTeam || g.hasTeamOrOrgPartner) &&
+  Nat.ble g.notBeforeEpoch g.nowEpoch
+
+-- Theorem 41: Closed/paused portal, pre-window timestamp, geo/rail mismatch, or unpartnered team-only call fails closed
+theorem t41_grant_window_and_geo_gate_soundness (g : GrantGateState)
+    (hBad : g.portalOpen = false ∨ g.nowEpoch < g.notBeforeEpoch ∨ g.geoPaymentEligible = false ∨
+            (g.requiresOrgOrTeam = true ∧ g.hasTeamOrOrgPartner = false)) :
+    grantPortalPreflightAdmissible g = false := by
+  unfold grantPortalPreflightAdmissible
+  rcases hBad with hp | hw | hg | ⟨hr, ht⟩
+  · simp [hp]
+  · have hBle : Nat.ble g.notBeforeEpoch g.nowEpoch = false := nat_ble_false_of_lt hw
+    simp [hBle]
+  · simp [hg]
+  · simp [hr, ht]
+
+def penalizedScoreFixedDenom (qualityBps penaltyNum denom : Nat) : Nat :=
+  qualityBps - (penaltyNum * 4000) / denom
+
+-- Theorem 42: Monotone HTTP-429 penalty preserves provider ordering under higher 429 count
+theorem t42_groq_spillover_penalty_monotone (qualityBps q429a q429b denom : Nat)
+    (hLe : q429a <= q429b) :
+    penalizedScoreFixedDenom qualityBps q429b denom <= penalizedScoreFixedDenom qualityBps q429a denom := by
+  unfold penalizedScoreFixedDenom
+  have hMul : q429a * 4000 <= q429b * 4000 := Nat.mul_le_mul_right 4000 hLe
+  have hDiv : (q429a * 4000) / denom <= (q429b * 4000) / denom := Nat.div_le_div_right hMul
+  exact Nat.sub_le_sub_left hDiv qualityBps
+
+#print axioms t33_kural5v4d_ephemeral_unpersisted_receipt_fails_closed
+#print axioms t34_kural5v4d_novelty_floor_strict
+#print axioms t35_kural5v4d_coi0_handoff_invariance
+#print axioms t36_kural5v4d_scoped_topic_key_prevents_gate_collision
+#print axioms t37_kural5v4d_own_truncation_fails_closed
+#print axioms t38_api_inventory_phantom_or_quarantined_fails_closed
+#print axioms t39_api_inventory_effective_rpd_bounded_by_live_cap
+#print axioms t40_emergent_ventures_pdf_or_ai_prose_fails_closed
+#print axioms t41_grant_window_and_geo_gate_soundness
+#print axioms t42_groq_spillover_penalty_monotone
+
 end WheelCapFormal
