@@ -1,5 +1,15 @@
 # Security Policy
 
+## Supported Versions
+
+Security fixes are released for the latest major line only. Please upgrade to the newest release before reporting.
+
+| Version | Supported          | Notes                                              |
+| ------- | ------------------ | -------------------------------------------------- |
+| 2.0.x   | :white_check_mark: | Current release line (v2.0.0, 2026-11-27)          |
+| 0.2.x   | :x:                | Superseded by 2.0.x; upgrade recommended           |
+| 0.1.x   | :x:                | Superseded; no further fixes                       |
+
 ## Scope and Fail-Closed Security Boundaries (WheelCap v2.0.0)
 
 WheelCap statically analyzes untrusted Python source trees, `.whl` ZIP distributions, `.tar.gz` sdists, and compiled native extensions without ever importing, loading, or executing target code. All archive, binary, and AST parsers enforce strict resource caps and fail-closed rejection:
