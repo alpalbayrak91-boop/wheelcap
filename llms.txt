@@ -1,0 +1,35 @@
+# WheelCap (wheelcap v2.0.0)
+
+> Zero-dependency MIT Python 3.10+ source-to-wheel differential capability gate uniting bounded constant-folding reflection de-obfuscation, cross-platform ELF/PE/Mach-O native binary symbol scanning, PEP 427 `.dist-info/RECORD` fail-closed verification, PEP 770 CycloneDX 1.6 SBOM generation, OASIS SARIF v2.1.0 reporting, SLSA v1.0 in-toto provenance, RFC 8785 JCS + RFC 6962 Merkle audit receipts, the WheelBench-60 adversarial benchmark, and a machine-checked Pure-Init Lean 4 soundness kernel.
+
+## Author and Citation
+- Author: Alp Albayrak (ORCID: https://orcid.org/0009-0008-9737-4477)
+- Affiliation: Independent researcher, Istanbul, Turkiye
+- License: MIT (software) / CC-BY-4.0 (`datasets/` empirical PyPI capability metadata)
+- Repository: https://github.com/alpalbayrak91-boop/wheelcap
+- Live Static Playground: https://alpalbayrak91-boop.github.io/wheelcap/
+- Citation metadata: `CITATION.cff` and `.zenodo.json`
+
+## Core Modules (`src/wheelcap/`)
+- `src/wheelcap/deobfuscate.py`: Bounded constant-folding Python AST and reflection resolver (`depth <= 12`, zero `eval`/`exec`) unwrapping string concatenation, slice reversal, base64/b32/a85/hex/rot13 encodings, `chr()` arithmetic, `getattr`, `__import__`, `importlib.import_module`, and `builtins` indirection.
+- `src/wheelcap/native_scanner.py`: Pure-Python `struct` cross-platform native binary symbol scanner for Linux ELF (`.so`), Windows PE (`.pyd`/`.dll`), and macOS Mach-O (`.dylib`/`.so`) extensions.
+- `src/wheelcap/extractor.py` and `src/wheelcap/taxonomy.py`: Source tree, `.tar.gz` sdist, and `.whl` archive capability extraction with PEP 427 `.dist-info/RECORD` SHA-256 / unlisted-file verification and startup `.pth` hook detection.
+- `src/wheelcap/diff.py`: Deterministic `source -> wheel` and `v1 -> v2` differential capability lattice evaluator.
+- `src/wheelcap/sbom_receipt.py`: PEP 770 CycloneDX 1.6 SBOM emitter, OASIS SARIF v2.1.0 exporter, SLSA v1.0 in-toto attestation builder, and RFC 8785 JCS + RFC 6962 Merkle cryptographic receipt verifier.
+- `src/wheelcap/pep658_740_preflight.py`, `src/wheelcap/etag_quota_guard.py`, and `src/wheelcap/pypi_audit.py`: PyPI Simple/JSON API PEP 658 metadata, PEP 740 attestation preflight, and conditional `ETag` HTTP 304 auditor.
+- `src/wheelcap/cli.py`, `src/wheelcap/action_runner.py`, and `src/wheelcap/server.py`: CLI entrypoint (`wheelcap`), GitHub Action runner (`action.yml`), and localhost verification server.
+
+## Formal Lean 4 Proofs (`formal/`)
+- `formal/WheelCapFormal.lean`: 29 non-trivial Pure-Init Lean 4 theorems compiled with `lean --trust=0 -DwarningAsError=true` (zero external dependencies, zero custom axioms, zero `Classical.choice`).
+
+## Benchmarks and Datasets (`bench/`, `datasets/`)
+- `bench/wheelbench_60/run_wheelbench.py`: Reproducible 60-package adversarial benchmark (`30` malicious wheel/version-bump injections vs `30` benign build variations; `TP = 30`, `TN = 30`, `FP = 0`, `FN = 0`, `F1 = 1.0000`).
+- `datasets/PYPI_TOP50_SUMMARY.md`: Empirical capability corpus across `50` top PyPI packages (`2,971` audited files with SHA-256 and RFC 6962 receipts).
+
+## How to Verify Locally
+```bash
+python3 -m pip install --no-deps -e .
+python3 -W error::DeprecationWarning -m unittest discover -s tests -p "test_*.py" -v
+python3 bench/wheelbench_60/run_wheelbench.py
+lean --trust=0 -DwarningAsError=true formal/WheelCapFormal.lean
+```
