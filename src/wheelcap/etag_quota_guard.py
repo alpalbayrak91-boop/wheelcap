@@ -149,25 +149,70 @@ def wheelcap_etag_quota_gate_bps(
     )
 
 
+_CTL_OR_NUL = (chr(13), chr(10), chr(0))
+_HTTP_OWS = chr(32) + chr(9)
+
+
+def _is_strict_int(value: Any) -> bool:
+    """Returns True only for exact int instances (rejects bool, float, NaN, int subclasses)."""
+    return type(value) is int
+
+
+def _is_valid_sha256_hex(value: Any) -> bool:
+    """Returns True only for a 64-character ASCII hexadecimal SHA-256 digest."""
+    if type(value) is not str or len(value) != 64:
+        return False
+    return all(
+        ("0" <= ch <= "9") or ("a" <= ch <= "f") or ("A" <= ch <= "F")
+        for ch in value
+    )
+
+
+def _has_ctl_or_nul(value: str) -> bool:
+    """Rejects CR, LF, and NUL characters to prevent HTTP header injection."""
+    return any(ch in _CTL_OR_NUL for ch in value)
+
+
 def is_strong_etag(etag: str) -> bool:
-    """RFC 9110 Section 8.8.1: strong entity-tag must be double-quoted and NOT start with W/."""
-    if not isinstance(etag, str):
+    """RFC 9110 Section 8.8.1 & 8.8.3: strong entity-tag validation (fail-closed).
+
+    Requires a double-quoted ASCII/obs-text opaque-tag without W/ prefix, CR/LF/NUL,
+    internal quotes, whitespace, or commas (preventing multi-ETag smuggling in
+    If-None-Match headers).
+    """
+    if type(etag) is not str or _has_ctl_or_nul(etag):
         return False
-    s = etag.strip()
-    if s.startswith("W/") or s.startswith("w/"):
+    s = etag.strip(_HTTP_OWS)
+    if len(s) < 2 or s[0] != '"' or s[-1] != '"':
         return False
-    return len(s) >= 2 and s[0] == '"' and s[-1] == '"'
+    inner = s[1:-1]
+    for ch in inner:
+        code = ord(ch)
+        is_etagc = (
+            code == 0x21
+            or (0x23 <= code <= 0x7E and code != 0x2C)
+            or (0x80 <= code <= 0xFF)
+        )
+        if not is_etagc:
+            return False
+    return True
 
 
 def parse_retry_after_seconds(header_value: str | None, max_backoff_sec: int = 300) -> int:
-    """Parses an RFC 9110 Section 10.2.3 Retry-After delta-seconds header into [0, max_backoff_sec]."""
-    if not isinstance(header_value, str) or max_backoff_sec < 0:
+    """Parses an RFC 9110 Section 10.2.3 Retry-After delta-seconds header into [0, max_backoff_sec].
+
+    Fail-closed: accepts only strict ASCII digits (1*DIGIT, %x30-39) and exact int
+    max_backoff_sec >= 0. Rejects Unicode digits, superscripts, bool, and float/NaN.
+    """
+    if type(header_value) is not str or _has_ctl_or_nul(header_value):
         return 0
-    s = header_value.strip()
-    if not s.isdigit():
+    if not _is_strict_int(max_backoff_sec) or max_backoff_sec < 0:
         return 0
-    val = int(s)
-    return min(val, max_backoff_sec)
+    s = header_value.strip(_HTTP_OWS)
+    if not s or not all("0" <= ch <= "9" for ch in s):
+        return 0
+    val = int(s, 10)
+    return val if val <= max_backoff_sec else max_backoff_sec
 
 
 @dataclass(frozen=True)
@@ -187,6 +232,8 @@ class EtagConditionalCache:
         self.misses_200: int = 0
 
     def build_request_headers(self, url: str) -> dict[str, str]:
+        if type(url) is not str:
+            return {}
         entry = self._entries.get(url)
         if entry is not None and is_strong_etag(entry.etag):
             return {"If-None-Match": entry.etag}
@@ -197,14 +244,40 @@ class EtagConditionalCache:
         url: str,
         status_code: int,
         etag: str | None,
-        payload_bytes: bytes,
+        payload_bytes: bytes | bytearray,
         expected_sha256: str | None = None,
     ) -> CachedArtifact:
+        if type(url) is not str or not url.strip():
+            raise ValueError("url must be a non-empty str")
+        if not _is_strict_int(status_code):
+            raise TypeError("status_code must be a strict int (bool not allowed)")
+        if type(payload_bytes) not in (bytes, bytearray):
+            raise TypeError("payload_bytes must be bytes or bytearray")
+
+        expected_lower: str | None = None
+        if expected_sha256 is not None:
+            if not _is_valid_sha256_hex(expected_sha256):
+                raise ValueError("expected_sha256 must be a 64-character hexadecimal string")
+            expected_lower = expected_sha256.lower()
+
         if status_code == 304:
+            if len(payload_bytes) != 0:
+                raise ValueError("HTTP 304 response must not carry payload bytes")
             cached = self._entries.get(url)
             if cached is None:
                 raise ValueError(f"Received HTTP 304 without cached entry for {url}")
-            if expected_sha256 is not None and cached.sha256_hex != expected_sha256.lower():
+            if etag is not None:
+                if type(etag) is not str or _has_ctl_or_nul(etag):
+                    self._entries.pop(url, None)
+                    raise ValueError("Invalid ETag type or control character on HTTP 304; cache invalidated")
+                clean_304_etag = etag.strip(_HTTP_OWS)
+                if not is_strong_etag(clean_304_etag):
+                    self._entries.pop(url, None)
+                    raise ValueError("Weak or invalid ETag received on HTTP 304; cache invalidated")
+                if clean_304_etag != cached.etag:
+                    self._entries.pop(url, None)
+                    raise ValueError("ETag mismatch received on HTTP 304; cache invalidated")
+            if expected_lower is not None and cached.sha256_hex != expected_lower:
                 raise ValueError("Cached SHA-256 digest mismatch on HTTP 304")
             self.hits_304 += 1
             return cached
@@ -212,20 +285,25 @@ class EtagConditionalCache:
         if status_code != 200:
             raise ValueError(f"Unsupported HTTP status code: {status_code}")
 
-        digest = hashlib.sha256(payload_bytes).hexdigest()
-        if expected_sha256 is not None and digest != expected_sha256.lower():
+        raw_bytes = bytes(payload_bytes)
+        digest = hashlib.sha256(raw_bytes).hexdigest()
+        if expected_lower is not None and digest != expected_lower:
             raise ValueError("Downloaded payload SHA-256 digest mismatch")
 
         self.misses_200 += 1
-        clean_etag = etag.strip() if isinstance(etag, str) else ""
+        clean_etag = ""
+        if type(etag) is str and not _has_ctl_or_nul(etag):
+            clean_etag = etag.strip(_HTTP_OWS)
         artifact = CachedArtifact(
             url=url,
             etag=clean_etag,
-            payload_bytes=payload_bytes,
+            payload_bytes=raw_bytes,
             sha256_hex=digest,
         )
         if is_strong_etag(clean_etag):
             self._entries[url] = artifact
+        else:
+            self._entries.pop(url, None)
         return artifact
 
 
@@ -233,21 +311,29 @@ class PyPIQuotaSpendGuard:
     """Worst-case byte reservation guard preventing quota/bandwidth budget overruns."""
 
     def __init__(self, budget_bytes: int, max_requests: int = 1000) -> None:
+        if not _is_strict_int(budget_bytes) or not _is_strict_int(max_requests):
+            raise TypeError("budget_bytes and max_requests must be strict ints (bool/float not allowed)")
         if budget_bytes < 0 or max_requests < 0:
             raise ValueError("budget_bytes and max_requests must be non-negative")
-        self.budget_bytes = budget_bytes
-        self.max_requests = max_requests
-        self.spent_bytes = 0
-        self.completed_requests = 0
+        self.budget_bytes: int = budget_bytes
+        self.max_requests: int = max_requests
+        self.spent_bytes: int = 0
+        self.completed_requests: int = 0
 
     def can_admit(self, worst_case_miss_bytes: int) -> bool:
-        if worst_case_miss_bytes < 0:
+        if not _is_strict_int(worst_case_miss_bytes) or worst_case_miss_bytes < 0:
             return False
-        if self.completed_requests + 1 > self.max_requests:
+        if self.completed_requests >= self.max_requests:
             return False
         return (self.spent_bytes + worst_case_miss_bytes) <= self.budget_bytes
 
     def step(self, worst_case_miss_bytes: int, actual_transfer_bytes: int) -> bool:
+        if not _is_strict_int(worst_case_miss_bytes) or not _is_strict_int(actual_transfer_bytes):
+            raise TypeError(
+                "worst_case_miss_bytes and actual_transfer_bytes must be strict ints (bool/float not allowed)"
+            )
+        if worst_case_miss_bytes < 0:
+            raise ValueError("worst_case_miss_bytes must be non-negative")
         if actual_transfer_bytes < 0 or actual_transfer_bytes > worst_case_miss_bytes:
             raise ValueError("actual_transfer_bytes must be in [0, worst_case_miss_bytes]")
         if not self.can_admit(worst_case_miss_bytes):

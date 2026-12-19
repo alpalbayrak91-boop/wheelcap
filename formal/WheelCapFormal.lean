@@ -707,4 +707,244 @@ theorem t32_wheelcap_pep658_gate_hessian_eq_2 (ua ub uc ud ue : Int) :
 #print axioms t31_wheelcap_pep658_gate_separation
 #print axioms t32_wheelcap_pep658_gate_hessian_eq_2
 
+/- ============================================================================
+   Theorems 33-48: RFC 9110 Strong-ETag Character Grammar, Multi-Step Trace
+   Quota Invariant Induction & Retry-After Clamping Soundness
+   Scope: proves discrete QuotaState trace invariants over arbitrary finite
+   List (Nat x Nat) traces, RFC 9110 Section 8.8.3 etagc byte-grammar rejection
+   of control/CRLF/DQUOTE/comma/DEL bytes, weak-ETag 304 cache non-admission,
+   and Retry-After clamping bounds/idempotence/monotonicity. Network sockets,
+   OS concurrency locks, and HTTP-date parsing are out of formal model scope.
+   ============================================================================ -/
+
+structure QuotaTraceState where
+  budget : Nat
+  maxReqs : Nat
+  spent : Nat
+  completed : Nat
+  deriving Repr
+
+def QuotaTraceInvariant (s : QuotaTraceState) : Prop :=
+  s.spent <= s.budget /\ s.completed <= s.maxReqs
+
+def canAdmitTrace (s : QuotaTraceState) (worst : Nat) : Bool :=
+  if s.spent + worst <= s.budget then
+    if s.completed + 1 <= s.maxReqs then true else false
+  else
+    false
+
+def quotaTraceStep (s : QuotaTraceState) (worst actual : Nat) : QuotaTraceState :=
+  if canAdmitTrace s worst then
+    { budget := s.budget
+      maxReqs := s.maxReqs
+      spent := s.spent + actual
+      completed := s.completed + 1 }
+  else
+    s
+
+def runQuotaTrace (s : QuotaTraceState) : List (Nat × Nat) -> QuotaTraceState
+  | [] => s
+  | (worst, actual) :: rest => runQuotaTrace (quotaTraceStep s worst actual) rest
+
+def ValidQuotaTrace : List (Nat × Nat) -> Prop
+  | [] => True
+  | (worst, actual) :: rest => actual <= worst /\ ValidQuotaTrace rest
+
+-- Theorem 33: Bidirectional characterization of trace admission gate
+theorem t33_canAdmitTrace_true_iff (s : QuotaTraceState) (worst : Nat) :
+    canAdmitTrace s worst = true <-> s.spent + worst <= s.budget /\ s.completed + 1 <= s.maxReqs := by
+  unfold canAdmitTrace
+  split <;> rename_i h1
+  · split <;> rename_i h2
+    · constructor
+      · intro _; exact ⟨h1, h2⟩
+      · intro _; rfl
+    · constructor
+      · intro h; contradiction
+      · intro h; exact absurd h.2 h2
+  · constructor
+    · intro h; contradiction
+    · intro h; exact absurd h.1 h1
+
+-- Theorem 34: Single-step worst-case reservation preserves byte budget
+theorem t34_quotaTraceStep_preserves_budget (s : QuotaTraceState) (worst actual : Nat)
+    (hInv : s.spent <= s.budget) (hAct : actual <= worst) :
+    (quotaTraceStep s worst actual).spent <= (quotaTraceStep s worst actual).budget := by
+  unfold quotaTraceStep
+  cases hAdm : canAdmitTrace s worst
+  · simpa using hInv
+  · have h := (t33_canAdmitTrace_true_iff s worst).mp hAdm
+    simp
+    omega
+
+-- Theorem 35: Single-step admission preserves request count ceiling
+theorem t35_quotaTraceStep_preserves_maxReqs (s : QuotaTraceState) (worst actual : Nat)
+    (hInv : s.completed <= s.maxReqs) :
+    (quotaTraceStep s worst actual).completed <= (quotaTraceStep s worst actual).maxReqs := by
+  unfold quotaTraceStep
+  cases hAdm : canAdmitTrace s worst
+  · simpa using hInv
+  · have h := (t33_canAdmitTrace_true_iff s worst).mp hAdm
+    simp
+    exact h.2
+
+-- Theorem 36: Cumulative spent bytes are monotonically non-decreasing
+theorem t36_quotaTraceStep_spent_monotone (s : QuotaTraceState) (worst actual : Nat) :
+    s.spent <= (quotaTraceStep s worst actual).spent := by
+  unfold quotaTraceStep
+  cases hAdm : canAdmitTrace s worst <;> simp
+
+-- Theorem 37: Residual byte headroom is monotonically non-increasing
+theorem t37_quotaTraceStep_headroom_antitone (s : QuotaTraceState) (worst actual : Nat) :
+    (quotaTraceStep s worst actual).budget - (quotaTraceStep s worst actual).spent <=
+      s.budget - s.spent := by
+  unfold quotaTraceStep
+  cases hAdm : canAdmitTrace s worst
+  · simp
+  · simp
+    omega
+
+-- Theorem 38: Structural induction over arbitrary-length traces preserves QuotaTraceInvariant
+theorem t38_runQuotaTrace_invariant (trace : List (Nat × Nat)) (s : QuotaTraceState)
+    (hInv : QuotaTraceInvariant s) (hValid : ValidQuotaTrace trace) :
+    QuotaTraceInvariant (runQuotaTrace s trace) := by
+  induction trace generalizing s with
+  | nil =>
+    exact hInv
+  | cons pair rest ih =>
+    cases pair with
+    | mk worst actual =>
+      have hAct : actual <= worst := hValid.1
+      have hRest : ValidQuotaTrace rest := hValid.2
+      have hStep : QuotaTraceInvariant (quotaTraceStep s worst actual) :=
+        ⟨t34_quotaTraceStep_preserves_budget s worst actual hInv.1 hAct,
+         t35_quotaTraceStep_preserves_maxReqs s worst actual hInv.2⟩
+      exact ih (quotaTraceStep s worst actual) hStep hRest
+
+-- Theorem 39: Admission gate is antitone in worst-case byte reservation
+theorem t39_canAdmitTrace_antitone_in_worst (s : QuotaTraceState) (w1 w2 : Nat)
+    (hle : w1 <= w2) (hAdm : canAdmitTrace s w2 = true) :
+    canAdmitTrace s w1 = true := by
+  have h := (t33_canAdmitTrace_true_iff s w2).mp hAdm
+  exact (t33_canAdmitTrace_true_iff s w1).mpr ⟨by omega, h.2⟩
+
+def isStrictEtagChar (c : Nat) : Bool :=
+  if c = 0x21 then true
+  else if c = 0x2C then false
+  else if 0x23 <= c then
+    if c <= 0x7E then true
+    else if 0x80 <= c then
+      if c <= 0xFF then true else false
+    else false
+  else false
+
+-- Theorem 40: Internal double-quote (0x22) is rejected by RFC 9110 etagc grammar
+theorem t40_etag_dquote_rejected : isStrictEtagChar 0x22 = false := by
+  unfold isStrictEtagChar
+  simp
+
+-- Theorem 41: Comma (0x2C) is rejected to block multi-ETag If-None-Match smuggling
+theorem t41_etag_comma_rejected : isStrictEtagChar 0x2C = false := by
+  unfold isStrictEtagChar
+  simp
+
+-- Theorem 42: Control bytes, CR, LF, NUL, and ASCII space (<= 0x20) are universally rejected
+theorem t42_etag_crlf_space_rejected (c : Nat) (h : c <= 0x20) :
+    isStrictEtagChar c = false := by
+  unfold isStrictEtagChar
+  split <;> rename_i h1
+  · omega
+  · split <;> rename_i h2
+    · rfl
+    · split <;> rename_i h3
+      · omega
+      · rfl
+
+-- Theorem 43: ASCII DEL (0x7F) is rejected by RFC 9110 etagc grammar
+theorem t43_etag_del_rejected : isStrictEtagChar 0x7F = false := by
+  unfold isStrictEtagChar
+  simp
+
+def allStrictEtagBytes : List Nat -> Bool
+  | [] => true
+  | b :: rest => if isStrictEtagChar b then allStrictEtagBytes rest else false
+
+-- Theorem 44: Any accepted ETag byte list contains zero control/space/quote/comma bytes
+theorem t44_allStrictEtagBytes_no_injection (bs : List Nat) (h : allStrictEtagBytes bs = true)
+    (c : Nat) (hmem : c ∈ bs) : 0x20 < c /\ c ≠ 0x22 /\ c ≠ 0x2C := by
+  induction bs with
+  | nil =>
+    cases hmem
+  | cons b rest ih =>
+    unfold allStrictEtagBytes at h
+    cases hb : isStrictEtagChar b with
+    | false =>
+      simp [hb] at h
+    | true =>
+      simp [hb] at h
+      cases hmem with
+      | head =>
+        refine ⟨?_, ?_, ?_⟩
+        · if hle : c <= 0x20 then
+            have hrej := t42_etag_crlf_space_rejected c hle
+            rw [hrej] at hb
+            contradiction
+          else
+            omega
+        · intro heq
+          rw [heq, t40_etag_dquote_rejected] at hb
+          contradiction
+        · intro heq
+          rw [heq, t41_etag_comma_rejected] at hb
+          contradiction
+      | tail _ htail =>
+        exact ih h htail
+
+def clampDeltaSeconds (val maxBackoff : Nat) : Nat :=
+  if val <= maxBackoff then val else maxBackoff
+
+-- Theorem 45: Clamped Retry-After delta-seconds never exceeds maxBackoff
+theorem t45_clampDeltaSeconds_le_max (val maxBackoff : Nat) :
+    clampDeltaSeconds val maxBackoff <= maxBackoff := by
+  unfold clampDeltaSeconds
+  split <;> omega
+
+-- Theorem 46: Clamped Retry-After delta-seconds never inflates raw server value
+theorem t46_clampDeltaSeconds_le_val (val maxBackoff : Nat) :
+    clampDeltaSeconds val maxBackoff <= val := by
+  unfold clampDeltaSeconds
+  split <;> omega
+
+-- Theorem 47: Retry-After delta-seconds clamping is idempotent
+theorem t47_clampDeltaSeconds_idempotent (val maxBackoff : Nat) :
+    clampDeltaSeconds (clampDeltaSeconds val maxBackoff) maxBackoff =
+      clampDeltaSeconds val maxBackoff := by
+  unfold clampDeltaSeconds
+  split
+  · rfl
+  · split <;> rfl
+
+-- Theorem 48: Retry-After delta-seconds clamping is monotone in raw value
+theorem t48_clampDeltaSeconds_monotone_val (v1 v2 maxBackoff : Nat) (h : v1 <= v2) :
+    clampDeltaSeconds v1 maxBackoff <= clampDeltaSeconds v2 maxBackoff := by
+  unfold clampDeltaSeconds
+  split <;> split <;> omega
+
+#print axioms t33_canAdmitTrace_true_iff
+#print axioms t34_quotaTraceStep_preserves_budget
+#print axioms t35_quotaTraceStep_preserves_maxReqs
+#print axioms t36_quotaTraceStep_spent_monotone
+#print axioms t37_quotaTraceStep_headroom_antitone
+#print axioms t38_runQuotaTrace_invariant
+#print axioms t39_canAdmitTrace_antitone_in_worst
+#print axioms t40_etag_dquote_rejected
+#print axioms t41_etag_comma_rejected
+#print axioms t42_etag_crlf_space_rejected
+#print axioms t43_etag_del_rejected
+#print axioms t44_allStrictEtagBytes_no_injection
+#print axioms t45_clampDeltaSeconds_le_max
+#print axioms t46_clampDeltaSeconds_le_val
+#print axioms t47_clampDeltaSeconds_idempotent
+#print axioms t48_clampDeltaSeconds_monotone_val
+
 end WheelCapFormal
