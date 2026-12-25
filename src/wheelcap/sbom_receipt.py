@@ -9,6 +9,7 @@ import hmac
 import json
 import math
 import re
+import urllib.parse
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -336,6 +337,78 @@ def _build_sarif_rules() -> List[Dict[str, Any]]:
     return rules
 
 
+_SARIF_MAX_UNQUOTE_ROUNDS = 4
+_SARIF_PCT_HEX_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+_SARIF_URI_SCHEME_RE = re.compile(r"\A[A-Za-z][A-Za-z0-9+.-]*://+")
+_SARIF_DANGEROUS_SCHEME_RE = re.compile(r"\A(?:javascript|data|vbscript|file):", re.IGNORECASE)
+_SARIF_WIN_DRIVE_RE = re.compile(r"\A[A-Za-z]:/?")
+_SARIF_RFC3986_SAFE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+
+
+def _sanitize_sarif_uri_once(s: str) -> tuple[str, bool]:
+    exceeded_depth = False
+    for _ in range(_SARIF_MAX_UNQUOTE_ROUNDS):
+        decoded = urllib.parse.unquote(s)
+        if decoded == s:
+            break
+        s = decoded
+    else:
+        if _SARIF_PCT_HEX_RE.search(s):
+            exceeded_depth = True
+            s = _SARIF_PCT_HEX_RE.sub("_pct_", s)
+
+    s = s.replace("\\", "/")
+    s = "".join(ch for ch in s if ord(ch) >= 0x20 and ord(ch) != 0x7F)
+
+    while True:
+        prev = s
+        s = s.split("#", 1)[0].split("?", 1)[0].strip()
+        if _SARIF_URI_SCHEME_RE.match(s):
+            s = _SARIF_URI_SCHEME_RE.sub("", s)
+        if _SARIF_DANGEROUS_SCHEME_RE.match(s):
+            s = _SARIF_DANGEROUS_SCHEME_RE.sub("", s)
+        if _SARIF_WIN_DRIVE_RE.match(s):
+            s = _SARIF_WIN_DRIVE_RE.sub("", s)
+        while s.startswith("./"):
+            s = s[2:]
+        s = s.strip().strip("/")
+        if s == prev:
+            break
+
+    parts: List[str] = []
+    parent_escapes = 0
+    for raw_seg in s.split("/"):
+        seg = raw_seg.strip()
+        if seg == "" or seg == ".":
+            continue
+        if seg == "..":
+            if parts:
+                parts.pop()
+            else:
+                parent_escapes += 1
+        else:
+            parts.append(urllib.parse.quote(seg, safe=_SARIF_RFC3986_SAFE))
+
+    prefix: List[str] = []
+    if exceeded_depth:
+        prefix.append("_encoded_depth_exceeded_")
+    if parent_escapes > 0:
+        prefix.extend(["_parent_"] * parent_escapes)
+    final_parts = prefix + parts
+    return ("/".join(final_parts) if final_parts else "unknown"), exceeded_depth
+
+
+def sanitize_sarif_artifact_uri(artifact_uri: Any) -> str:
+    """Idempotent, traversal-free, RFC 3986 relative SARIF 2.1.0 artifactLocation.uri sanitizer."""
+    cur = str(artifact_uri if artifact_uri is not None else "")
+    for _ in range(4):
+        nxt, _ = _sanitize_sarif_uri_once(cur)
+        if nxt == cur:
+            return nxt
+        cur = nxt
+    return cur
+
+
 def build_sarif_report(scan: ScanResult, diff: Optional[DiffResult] = None) -> Dict[str, Any]:
     """Emit OASIS SARIF 2.1.0 report suitable for GitHub Code Scanning and CI/CD gating."""
     results: List[Dict[str, Any]] = []
@@ -352,7 +425,7 @@ def build_sarif_report(scan: ScanResult, diff: Optional[DiffResult] = None) -> D
                 "locations": [
                     {
                         "physicalLocation": {
-                            "artifactLocation": {"uri": str(f["file"])},
+                            "artifactLocation": {"uri": sanitize_sarif_artifact_uri(f["file"])},
                             "region": {"startLine": max(1, int(f["line"]))},
                         }
                     }
@@ -375,7 +448,7 @@ def build_sarif_report(scan: ScanResult, diff: Optional[DiffResult] = None) -> D
                     "message": {
                         "text": f"Code or persistence file present in candidate wheel/package but absent in baseline source: {phantom}"
                     },
-                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": phantom}, "region": {"startLine": 1}}}],
+                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": sanitize_sarif_artifact_uri(phantom)}, "region": {"startLine": 1}}}],
                     "properties": {
                         "ohm_taxonomy": "Ohm2020-BKC-OBFUSCATION",
                         "gu_taxonomy": "Gu2023-PHANTOM-ARTIFACT",
@@ -392,7 +465,7 @@ def build_sarif_report(scan: ScanResult, diff: Optional[DiffResult] = None) -> D
                 "ruleId": "wheelcap/record_anomaly",
                 "level": "error",
                 "message": {"text": f"PEP 427 .dist-info/RECORD integrity violation: {anom}"},
-                "locations": [{"physicalLocation": {"artifactLocation": {"uri": uri_guess}, "region": {"startLine": 1}}}],
+                "locations": [{"physicalLocation": {"artifactLocation": {"uri": sanitize_sarif_artifact_uri(uri_guess)}, "region": {"startLine": 1}}}],
                 "properties": {
                     "ohm_taxonomy": "Ohm2020-BKC-OBFUSCATION",
                     "gu_taxonomy": "Gu2023-PHANTOM-ARTIFACT",
